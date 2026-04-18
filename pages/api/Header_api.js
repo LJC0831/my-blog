@@ -24,7 +24,7 @@ export async function login01(pwd) {
         // 조회실패
       }
 }
-
+ 
 export async function Search01() {
     try {
         const response = await fetch(`${api}/api/blog/boardTypeSearch01`, {

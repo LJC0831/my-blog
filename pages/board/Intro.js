@@ -51,7 +51,7 @@ export default function Intro() {
         setSubject(data[0].subject)
         setIntroText(data[0].content)
       }
-    }).catch(console.error)
+    }).catch(() => {})
   }, [])
 
   return (

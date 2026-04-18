@@ -2,41 +2,51 @@ import Head from 'next/head'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Search01 } from '../api/BoardList_api'
 import Layout from '../../components/Layout'
 
 function BoardList({ initialPosts, board_type }) {
   const router = useRouter()
-  // SSR 데이터가 있으면 그것을 사용하고, 없으면 빈 배열로 시작
+  // 라우팅 변경(board_type 변경)을 감지하여 상태 업데이트
   const [posts, setPosts] = useState(initialPosts || [])
-  const [loading, setLoading] = useState(!initialPosts || initialPosts.length === 0)
+  const [loading, setLoading] = useState(false)
   const [isLoginYn, setIsLogin] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const postsPerPage = 6
 
+  // 1. 로그인 상태 체크
   useEffect(() => {
     const loginYn = localStorage.getItem(process.env.NEXT_PUBLIC_IS_LOGGED_IN)
     setIsLogin(loginYn === 'true')
-    
-    const fetchData = async () => {
-      try {
-        // SSR 데이터가 비어있거나, board_type이 변경된 경우 클라이언트에서 다시 호출
-        const data = await Search01(router.query.board_type || '')
-        setPosts(data || [])
+  }, [])
+
+  // 2. URL 쿼리 파라미터가 변경될 때마다 데이터 동기화 (가장 중요)
+  useEffect(() => {
+    const syncData = async () => {
+      const currentBoardType = router.query.board_type || ''
+      
+      // 만약 SSR로 받은 board_type과 현재 URL의 board_type이 같다면 API 호출 생략 (속도 유지)
+      if (currentBoardType === board_type && initialPosts?.length > 0) {
+        setPosts(initialPosts)
         setLoading(false)
+        return
+      }
+
+      // 라우팅 이동으로 board_type이 달라진 경우 클라이언트에서 새로 조회
+      setLoading(true)
+      try {
+        const data = await Search01(currentBoardType)
+        setPosts(data || [])
+        setCurrentPage(1) // 페이지 번호 초기화
       } catch (error) {
-        console.error('클라이언트 데이터 로딩 실패:', error)
+      } finally {
         setLoading(false)
       }
     }
 
-    // SSR로 받은 데이터가 없는 경우에만 클라이언트에서 호출
-    if (!initialPosts || initialPosts.length === 0) {
-      fetchData()
-    } else {
-      setLoading(false)
-    }
-  }, [router.query.board_type, initialPosts])
+    syncData()
+  }, [router.query.board_type, board_type, initialPosts])
 
   const indexOfLastPost = currentPage * postsPerPage
   const currentPosts = posts.slice(indexOfLastPost - postsPerPage, indexOfLastPost)
@@ -74,15 +84,18 @@ function BoardList({ initialPosts, board_type }) {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-16">
             {currentPosts.length > 0 ? (
-              currentPosts.map((post) => (
+              currentPosts.map((post, idx) => (
                 <article key={post.id} className="group cursor-pointer">
                   <Link href={`/board/BoardWrite?id=${post.id}&content=${post.title?.replace(/\s+/g, '-')}`}>
                     <div className="relative aspect-[16/11] mb-8 overflow-hidden rounded-[2.5rem] bg-gray-100 dark:bg-gray-800 shadow-[0_20px_50px_rgba(0,0,0,0.05)] dark:shadow-none ring-1 ring-gray-100 dark:ring-gray-800 border-none">
                       {post.thumbnail_url ? (
-                        <img 
+                        <Image 
                           src={post.thumbnail_url} 
-                          alt={post.title} 
-                          className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
+                          alt={post.title || 'post thumbnail'} 
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                          className="object-cover transition-transform duration-1000 group-hover:scale-110"
+                          priority={idx < 2}
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 text-gray-300 dark:text-gray-600 font-black text-2xl uppercase tracking-tighter">
@@ -144,7 +157,6 @@ function BoardList({ initialPosts, board_type }) {
   )
 }
 
-// SSR은 옵션으로 두고 실패 시 에러가 나지 않도록 처리
 export async function getServerSideProps(context) {
   const { board_type } = context.query
   try {

@@ -19,7 +19,7 @@ export default function Sidebar({ isOpen, onClose }) {
         !cat.board_nm.includes('소개')
       ) || []
       setCategories(filtered)
-    }).catch(console.error)
+    }).catch(() => {})
   }, [])
 
   const handleAdminClick = async () => {

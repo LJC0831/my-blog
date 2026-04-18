@@ -2,6 +2,7 @@ import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import Image from 'next/image' // Image 추가
 import { Search02 } from '../api/BoardList_api'
 import Layout from '../../components/Layout'
 
@@ -21,12 +22,9 @@ export default function SearchList() {
           return
         }
         const data = await Search02(keyword)
-        if (data && data.length > 0) {
-          setPosts(data)
-        }
+        setPosts(data || [])
         setLoading(false)
       } catch (error) {
-        console.error('데이터를 가져오는 중 오류가 발생했습니다.', error)
         setLoading(false)
       }
     }
@@ -34,8 +32,7 @@ export default function SearchList() {
   }, [router.query.keyword])
 
   const indexOfLastPost = currentPage * postsPerPage
-  const indexOfFirstPost = indexOfLastPost - postsPerPage
-  const currentPosts = posts.slice(indexOfFirstPost, indexOfLastPost)
+  const currentPosts = posts.slice(indexOfLastPost - postsPerPage, indexOfLastPost)
   const totalPages = Math.ceil(posts.length / postsPerPage)
 
   return (
@@ -44,39 +41,42 @@ export default function SearchList() {
         <title>검색 결과 - LJC Blog</title>
       </Head>
 
-      <div className="py-8">
-        <div className="mb-10 border-b pb-4">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-            {posts.length > 0 ? `"${router.query.keyword}" 검색 결과` : '검색 결과가 없습니다.'}
+      <div className="py-4">
+        <div className="mb-10 border-b border-gray-100 dark:border-gray-800 pb-6">
+          <span className="text-gray-400 font-bold text-[10px] mb-2 block uppercase tracking-widest">Search Results</span>
+          <h2 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
+            {posts.length > 0 ? `"${router.query.keyword}"` : '검색 결과가 없습니다.'}
           </h2>
         </div>
 
         {loading ? (
           <div className="flex justify-center py-20">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
           </div>
         ) : (
           <div className="space-y-12">
             {currentPosts.map((post) => (
-              <article key={post.id} className="group flex flex-col-reverse md:flex-row gap-6 items-start pb-12 border-b border-gray-100 dark:border-gray-800 last:border-0">
+              <article key={post.id} className="group flex flex-col-reverse md:flex-row gap-6 items-start pb-12 border-b border-gray-50 dark:border-gray-900 last:border-0">
                 <div className="flex-1">
-                  <Link href={`/board/BoardWrite?id=${post.id}&content=${post.title.replace(/\s+/g, '-')}`}>
-                    <span className="text-sm text-blue-500 font-medium mb-2 block">{post.ins_ymdhms}</span>
-                    <h3 className="text-xl lg:text-2xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-blue-600 transition-colors leading-snug">
+                  <Link href={`/board/BoardWrite?id=${post.id}&content=${post.title?.replace(/\s+/g, '-')}`}>
+                    <span className="text-[10px] text-blue-500 font-bold uppercase tracking-wider mb-2 block">{post.ins_ymdhms}</span>
+                    <h3 className="text-xl font-black text-gray-900 dark:text-white mb-3 group-hover:text-blue-600 transition-colors leading-snug tracking-tight">
                       {post.title}
                     </h3>
-                    <p className="text-gray-600 dark:text-gray-400 line-clamp-3 leading-relaxed mb-4">
+                    <p className="text-[13px] text-gray-500 dark:text-gray-400 line-clamp-3 leading-relaxed">
                       {post.privew_content}
                     </p>
                   </Link>
                 </div>
                 {post.thumbnail_url && (
-                  <div className="w-full md:w-48 h-32 flex-shrink-0 overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800">
-                    <Link href={`/board/BoardWrite?id=${post.id}&content=${post.title.replace(/\s+/g, '-')}`}>
-                      <img 
+                  <div className="relative w-full md:w-40 h-28 flex-shrink-0 overflow-hidden rounded-2xl bg-gray-100 dark:bg-gray-800 shadow-sm border-none">
+                    <Link href={`/board/BoardWrite?id=${post.id}&content=${post.title?.replace(/\s+/g, '-')}`}>
+                      <Image 
                         src={post.thumbnail_url} 
-                        alt={post.title} 
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        alt={post.title || 'search result'} 
+                        fill
+                        sizes="(max-width: 768px) 100vw, 160px"
+                        className="object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                     </Link>
                   </div>
@@ -93,13 +93,13 @@ export default function SearchList() {
                 key={n + 1}
                 onClick={() => {
                   setCurrentPage(n + 1)
-                  window.scrollTo(0, 0)
+                  window.scrollTo({ top: 0, behavior: 'smooth' })
                 }}
                 className={`w-10 h-10 border rounded flex items-center justify-center transition-colors ${
                   currentPage === n + 1 
                     ? 'bg-blue-600 !text-white border-blue-600 shadow-lg scale-110' 
                     : 'hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-400'
-                }`}
+                } border-none`}
               >
                 {n + 1}
               </button>

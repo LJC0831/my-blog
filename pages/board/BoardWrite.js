@@ -2,6 +2,7 @@ import { useState, useEffect, Fragment } from 'react'
 import Head from 'next/head'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
+import Image from 'next/image' // Image 추가
 import { useRouter } from 'next/router'
 import 'react-quill/dist/quill.snow.css'
 import { 
@@ -83,7 +84,6 @@ function BoardWrite({ initialData, relatedPosts, initialComments, id, isLoginIni
     setcommentText('')
     setcommentName('')
     alert('댓글이 등록되었습니다.')
-    // 최신 댓글 새로고침
     const newComments = await Search02(id)
     setCommentData(newComments.map(c => ({
       user: c.ins_user_id,
@@ -210,13 +210,13 @@ function BoardWrite({ initialData, relatedPosts, initialComments, id, isLoginIni
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {relationData.slice(0, 4).map((post) => (
               <Link key={post.id} href={`/board/BoardWrite?id=${post.id}&content=${post.title.replace(/\s+/g, '-')}`}>
-                <div className="group flex gap-4 items-center p-4 border rounded-lg hover:border-blue-500 transition-colors">
-                  <div className="w-20 h-20 flex-shrink-0 bg-gray-100 dark:bg-gray-800 rounded overflow-hidden">
-                    {post.thumbnail_url && <img src={post.thumbnail_url} className="w-full h-full object-cover" alt="" />}
+                <div className="group flex gap-4 items-center p-4 border border-transparent hover:border-blue-500 dark:hover:border-blue-400 rounded-2xl transition-all">
+                  <div className="relative w-20 h-20 flex-shrink-0 bg-gray-100 dark:bg-gray-800 rounded-xl overflow-hidden">
+                    {post.thumbnail_url && <Image src={post.thumbnail_url} fill sizes="80px" className="object-cover" alt="" />}
                   </div>
                   <div>
-                    <h4 className="font-bold group-hover:text-blue-500 transition-colors line-clamp-1">{post.title}</h4>
-                    <p className="text-xs text-gray-500 mt-1">{post.ins_ymdhms}</p>
+                    <h4 className="font-bold group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors line-clamp-1">{post.title}</h4>
+                    <p className="text-[10px] text-gray-400 font-bold uppercase mt-1">{post.ins_ymdhms}</p>
                   </div>
                 </div>
               </Link>
@@ -230,19 +230,13 @@ function BoardWrite({ initialData, relatedPosts, initialComments, id, isLoginIni
 
 export async function getServerSideProps(context) {
   const { id } = context.query
-  
-  if (isNaN(id)) {
-    return { props: { id, initialData: null, relatedPosts: [], initialComments: [], isLoginInit: false } }
-  }
-
+  if (isNaN(id)) return { props: { id, initialData: null, relatedPosts: [], initialComments: [], isLoginInit: false } }
   try {
-    // 병렬로 모든 데이터 조회 (속도 최적화)
     const [postRes, relatedRes, commentRes] = await Promise.all([
       Search01(id, 'Admin'),
       Search03(id),
       Search02(id)
     ]);
-
     return { 
       props: { 
         id,
@@ -253,11 +247,10 @@ export async function getServerSideProps(context) {
           content: c.comment,
           date: c.ins_ymdhms
         })) || [],
-        isLoginInit: false // 브라우저 로컬스토리지에서 나중에 체크
+        isLoginInit: false
       } 
     }
   } catch (error) {
-    console.error('Data fetch error:', error)
     return { props: { id, initialData: null, relatedPosts: [], initialComments: [] } }
   }
 }

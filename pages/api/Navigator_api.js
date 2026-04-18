@@ -14,9 +14,7 @@ export async function Search01() {
           return data; // 데이터 반환
         } else {
           // 저장 실패
-          console.error('Search01 조회실패');
         }
       } catch (error) {
-        console.error('Search01 조회실패', error);
       }
 }

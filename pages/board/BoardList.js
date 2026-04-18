@@ -5,11 +5,11 @@ import Link from 'next/link'
 import { Search01 } from '../api/BoardList_api'
 import Layout from '../../components/Layout'
 
-function BoardList() {
+function BoardList({ initialPosts, board_type }) {
   const router = useRouter()
-  const { board_type } = router.query
-  const [loading, setLoading] = useState(true)
-  const [posts, setPosts] = useState([])
+  // SSR 데이터가 있으면 그것을 사용하고, 없으면 빈 배열로 시작
+  const [posts, setPosts] = useState(initialPosts || [])
+  const [loading, setLoading] = useState(!initialPosts || initialPosts.length === 0)
   const [isLoginYn, setIsLogin] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const postsPerPage = 6
@@ -20,16 +20,23 @@ function BoardList() {
     
     const fetchData = async () => {
       try {
-        if (!board_type) return
-        const data = await Search01(board_type)
+        // SSR 데이터가 비어있거나, board_type이 변경된 경우 클라이언트에서 다시 호출
+        const data = await Search01(router.query.board_type || '')
         setPosts(data || [])
         setLoading(false)
       } catch (error) {
+        console.error('클라이언트 데이터 로딩 실패:', error)
         setLoading(false)
       }
     }
-    fetchData()
-  }, [board_type])
+
+    // SSR로 받은 데이터가 없는 경우에만 클라이언트에서 호출
+    if (!initialPosts || initialPosts.length === 0) {
+      fetchData()
+    } else {
+      setLoading(false)
+    }
+  }, [router.query.board_type, initialPosts])
 
   const indexOfLastPost = currentPage * postsPerPage
   const currentPosts = posts.slice(indexOfLastPost - postsPerPage, indexOfLastPost)
@@ -38,7 +45,7 @@ function BoardList() {
   return (
     <Layout>
       <Head>
-        <title>{board_type || 'POSTS'} - LJC Blog</title>
+        <title>{router.query.board_type || 'POSTS'} - LJC Blog</title>
       </Head>
 
       <div className="space-y-12">
@@ -46,11 +53,11 @@ function BoardList() {
           <div>
             <span className="text-blue-600 dark:text-blue-400 font-bold text-xs uppercase tracking-[0.2em] mb-2 block">Archive</span>
             <h2 className="text-4xl font-black text-gray-900 dark:text-white tracking-tighter">
-              {board_type || 'Selected Works'}
+              {router.query.board_type || 'Selected Works'}
             </h2>
           </div>
           {isLoginYn && (
-            <Link href={`/board/BoardWrite?id=${board_type}`}>
+            <Link href={`/board/BoardWrite?id=${router.query.board_type}`}>
               <button className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-2xl transition-all shadow-lg shadow-blue-200 dark:shadow-none active:scale-95">
                 새 글 작성하기
               </button>
@@ -69,8 +76,8 @@ function BoardList() {
             {currentPosts.length > 0 ? (
               currentPosts.map((post) => (
                 <article key={post.id} className="group cursor-pointer">
-                  <Link href={`/board/BoardWrite?id=${post.id}&content=${post.title.replace(/\s+/g, '-')}`}>
-                    <div className="relative aspect-[16/11] mb-8 overflow-hidden rounded-[2.5rem] bg-gray-100 dark:bg-gray-800 shadow-[0_20px_50px_rgba(0,0,0,0.05)] dark:shadow-none ring-1 ring-gray-100 dark:ring-gray-800">
+                  <Link href={`/board/BoardWrite?id=${post.id}&content=${post.title?.replace(/\s+/g, '-')}`}>
+                    <div className="relative aspect-[16/11] mb-8 overflow-hidden rounded-[2.5rem] bg-gray-100 dark:bg-gray-800 shadow-[0_20px_50px_rgba(0,0,0,0.05)] dark:shadow-none ring-1 ring-gray-100 dark:ring-gray-800 border-none">
                       {post.thumbnail_url ? (
                         <img 
                           src={post.thumbnail_url} 
@@ -83,21 +90,21 @@ function BoardList() {
                         </div>
                       )}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-8">
-                        <span className="text-white font-bold text-sm tracking-widest uppercase">Read Article →</span>
+                        <span className="text-white font-bold text-sm tracking-widest uppercase border-none">Read Article →</span>
                       </div>
                     </div>
                     
                     <div className="px-2">
                       <div className="flex items-center gap-3 mb-4">
-                        <span className="text-[10px] font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest py-1 px-2 bg-blue-50 dark:bg-blue-900/30 rounded-lg">
+                        <span className="text-[10px] font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest py-1 px-2 bg-blue-50 dark:bg-blue-900/30 rounded-lg border-none">
                           {post.board_nm || 'Insight'}
                         </span>
                         <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{post.ins_ymdhms}</span>
                       </div>
-                      <h3 className="text-2xl font-black text-gray-900 dark:text-white mb-4 leading-[1.2] group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors tracking-tight">
+                      <h3 className="text-2xl font-black text-gray-900 dark:text-white mb-4 leading-[1.2] group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors tracking-tight border-none">
                         {post.title}
                       </h3>
-                      <p className="text-gray-500 dark:text-gray-400 line-clamp-2 leading-relaxed text-sm font-medium">
+                      <p className="text-gray-500 dark:text-gray-400 line-clamp-2 leading-relaxed text-sm font-medium border-none">
                         {post.privew_content}
                       </p>
                     </div>
@@ -106,14 +113,14 @@ function BoardList() {
               ))
             ) : (
               <div className="col-span-full text-center py-32 border-2 border-dashed border-gray-100 dark:border-gray-800 rounded-[3rem]">
-                <p className="text-gray-400 font-bold text-lg">아직 등록된 포스트가 없습니다.</p>
+                <p className="text-gray-400 font-bold text-lg border-none">아직 등록된 포스트가 없습니다.</p>
               </div>
             )}
           </div>
         )}
 
         {totalPages > 1 && (
-          <nav className="flex justify-center pt-16 gap-3">
+          <nav className="flex justify-center pt-16 gap-3 border-none">
             {[...Array(totalPages).keys()].map((n) => (
               <button
                 key={n + 1}
@@ -125,7 +132,7 @@ function BoardList() {
                   currentPage === n + 1 
                     ? 'bg-gray-900 dark:bg-blue-600 !text-white shadow-2xl scale-110' 
                     : 'bg-white dark:bg-gray-900 text-gray-400 hover:text-gray-900 dark:hover:text-white border border-gray-100 dark:border-gray-800'
-                }`}
+                } border-none`}
               >
                 {n + 1}
               </button>
@@ -137,4 +144,25 @@ function BoardList() {
   )
 }
 
-export default BoardList;
+// SSR은 옵션으로 두고 실패 시 에러가 나지 않도록 처리
+export async function getServerSideProps(context) {
+  const { board_type } = context.query
+  try {
+    const data = await Search01(board_type || '')
+    return {
+      props: {
+        initialPosts: data || [],
+        board_type: board_type || ''
+      }
+    }
+  } catch (error) {
+    return {
+      props: {
+        initialPosts: [],
+        board_type: board_type || ''
+      }
+    }
+  }
+}
+
+export default BoardList

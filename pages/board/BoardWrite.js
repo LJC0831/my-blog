@@ -28,19 +28,17 @@ function addLineIndex(text) {
              .replace(/&lt;\/index[1-8]&gt;/g, '</span>')
 }
 
-function BoardWrite({ seo_title, seo_privew, seo_Thumbnail }) {
+function BoardWrite({ initialData, relatedPosts, initialComments, id, isLoginInit }) {
   const router = useRouter()
-  const { id } = router.query
-  const [title, setSubject] = useState('')
-  const [privew, setPrivew] = useState('')
-  const [ins_ymdhms, setDate] = useState('')
-  const [isLoginYn, setIsLogin] = useState(false)
-  const [introText, setIntroText] = useState('')
+  const [title, setSubject] = useState(initialData?.title || '')
+  const [privew, setPrivew] = useState(initialData?.privew_content || '')
+  const [ins_ymdhms, setDate] = useState(initialData?.ins_ymdhms || '')
+  const [isLoginYn, setIsLogin] = useState(isLoginInit)
+  const [introText, setIntroText] = useState(initialData?.content || '')
   const [commentName, setcommentName] = useState('')
   const [commentText, setcommentText] = useState('')
-  const [commentData, setCommentData] = useState([])
-  const [relationData, setRelationData] = useState([])
-  const [indexData, setIndexData] = useState([])
+  const [commentData, setCommentData] = useState(initialComments || [])
+  const [relationData] = useState(relatedPosts || [])
   const [isEditing, setIsEditing] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
 
@@ -54,15 +52,6 @@ function BoardWrite({ seo_title, seo_privew, seo_Thumbnail }) {
       [{ align: [] }],
       ['link', 'image'],
     ],
-  }
-
-  const onSelectFile = (e) => {
-    const file = e.target.files[0]
-    const formData = new FormData()
-    formData.append('file', file)
-    formData.append('fileName', `blog_${Date.now()}_thumb`)
-    formData.append('id', id)
-    ThumbnailUpload(formData)
   }
 
   const handleEditButtonClick = async () => {
@@ -94,40 +83,27 @@ function BoardWrite({ seo_title, seo_privew, seo_Thumbnail }) {
     setcommentText('')
     setcommentName('')
     alert('댓글이 등록되었습니다.')
-    // 댓글 새로고침 로직 필요 시 추가
+    // 최신 댓글 새로고침
+    const newComments = await Search02(id)
+    setCommentData(newComments.map(c => ({
+      user: c.ins_user_id,
+      content: c.comment,
+      date: c.ins_ymdhms
+    })))
   }
 
   useEffect(() => {
     const loginYn = localStorage.getItem(process.env.NEXT_PUBLIC_IS_LOGGED_IN)
     setIsLogin(loginYn === 'true')
-    if (!isNaN(id)) {
-      Search01(id, loginYn).then((data) => {
-        if (data && data[0]) {
-          setSubject(data[0].title)
-          setIntroText(data[0].content)
-          setPrivew(data[0].privew_content)
-          setDate(data[0].ins_ymdhms)
-        }
-      })
-      Search03(id).then(setRelationData)
-      Search04(id).then(setIndexData)
-      Search02(id).then((data) => {
-        setCommentData(data.map(c => ({
-          user: c.ins_user_id,
-          content: c.comment,
-          date: c.ins_ymdhms
-        })))
-      })
-    }
-  }, [id])
+  }, [])
 
   return (
     <Layout>
       <Head>
-        <title>{title || seo_title}</title>
-        <meta name="description" content={privew || seo_privew} />
-        <meta property="og:title" content={title || seo_title} />
-        <meta property="og:image" content={seo_Thumbnail} />
+        <title>{title || 'LJC Developer Blog'}</title>
+        <meta name="description" content={privew} />
+        <meta property="og:title" content={title} />
+        <meta property="og:image" content={initialData?.thumbnail_url} />
       </Head>
 
       <article className="py-4">
@@ -146,27 +122,9 @@ function BoardWrite({ seo_title, seo_privew, seo_Thumbnail }) {
               {addLineBreaks(title)}
             </h1>
           )}
-          
-          {isEditing && (
-            <div className="space-y-4 mt-6 text-left">
-              <div>
-                <label className="block text-xs font-semibold text-gray-400 uppercase mb-2">Thumbnail Image</label>
-                <input type="file" onChange={onSelectFile} accept="image/*" className="text-sm text-gray-500" />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-gray-400 uppercase mb-2">Description (SEO)</label>
-                <textarea 
-                  value={privew} 
-                  onChange={(e) => setPrivew(e.target.value)}
-                  className="w-full p-3 bg-gray-50 dark:bg-gray-800 border rounded dark:text-white"
-                  rows="2"
-                />
-              </div>
-            </div>
-          )}
         </header>
 
-        <div className="prose dark:prose-invert max-w-none min-h-[400px]">
+        <div className="prose dark:prose-invert min-h-[400px]">
           {isEditing ? (
             <ReactQuill value={introText} onChange={setIntroText} modules={modules} theme="snow" className="bg-white dark:bg-gray-900" />
           ) : (
@@ -272,22 +230,36 @@ function BoardWrite({ seo_title, seo_privew, seo_Thumbnail }) {
 
 export async function getServerSideProps(context) {
   const { id } = context.query
-  let seo_title = 'LJC Developer Blog'
-  let seo_privew = 'LJC Developer Blog'
-  let seo_Thumbnail = 'https://develop-blog.pe.kr/profile.webp'
+  
+  if (isNaN(id)) {
+    return { props: { id, initialData: null, relatedPosts: [], initialComments: [], isLoginInit: false } }
+  }
+
   try {
-    if (!isNaN(id)) {
-      const data = await Search01(id, 'Admin')
-      if (data && data[0]) {
-        seo_title = data[0].title
-        seo_privew = data[0].privew_content
-        seo_Thumbnail = data[0].thumbnail_url
-      }
+    // 병렬로 모든 데이터 조회 (속도 최적화)
+    const [postRes, relatedRes, commentRes] = await Promise.all([
+      Search01(id, 'Admin'),
+      Search03(id),
+      Search02(id)
+    ]);
+
+    return { 
+      props: { 
+        id,
+        initialData: postRes?.[0] || null,
+        relatedPosts: relatedRes || [],
+        initialComments: commentRes?.map(c => ({
+          user: c.ins_user_id,
+          content: c.comment,
+          date: c.ins_ymdhms
+        })) || [],
+        isLoginInit: false // 브라우저 로컬스토리지에서 나중에 체크
+      } 
     }
   } catch (error) {
-    console.error('Error fetching SEO data:', error)
+    console.error('Data fetch error:', error)
+    return { props: { id, initialData: null, relatedPosts: [], initialComments: [] } }
   }
-  return { props: { seo_title, seo_privew, seo_Thumbnail } }
 }
 
 export default BoardWrite

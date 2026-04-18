@@ -1,119 +1,112 @@
 import Head from 'next/head'
-import { useRouter } from 'next/router';
-import styles from '../../styles/Home.module.css'
-import Header from '../board/Header'
-import { Search02 } from '../api/BoardList_api';
-import CommonStyle from '../../styles/common.module.css';
-import {React, useState, useEffect } from 'react';
-import Link from 'next/link';
+import { useRouter } from 'next/router'
+import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import { Search02 } from '../api/BoardList_api'
+import Layout from '../../components/Layout'
 
-export default function Home() {
-  const router = useRouter();
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [currentPage, setCurrentPage] = useState(1);
-  const postsPerPage = 8; //페이징할 컨텐츠 개수
-  //페이징 처리
-  const indexOfLastPost = currentPage * postsPerPage;
-  const indexOfFirstPost = indexOfLastPost - postsPerPage;
-  const currentPosts = posts.slice(indexOfFirstPost, indexOfLastPost);
-  const paginate = (pageNumber) => setCurrentPage(pageNumber);
+export default function SearchList() {
+  const router = useRouter()
+  const [posts, setPosts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [currentPage, setCurrentPage] = useState(1)
+  const postsPerPage = 8
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        setTimeout(() => {
-          const { keyword } = router.query;
-          Search02(keyword).then((data) => {
-            if(data.length > 0){
-              setPosts(data);
-            }
-          });
-          setLoading(false);
-        }, 100);
+        const { keyword } = router.query
+        if (!keyword) {
+          setLoading(false)
+          return
+        }
+        const data = await Search02(keyword)
+        if (data && data.length > 0) {
+          setPosts(data)
+        }
+        setLoading(false)
       } catch (error) {
-        console.error('데이터를 가져오는 중 오류가 발생했습니다.', error);
-        setLoading(false);
+        console.error('데이터를 가져오는 중 오류가 발생했습니다.', error)
+        setLoading(false)
       }
-    };
-    fetchData();
-  }, []);
+    }
+    fetchData()
+  }, [router.query.keyword])
+
+  const indexOfLastPost = currentPage * postsPerPage
+  const indexOfFirstPost = indexOfLastPost - postsPerPage
+  const currentPosts = posts.slice(indexOfFirstPost, indexOfLastPost)
+  const totalPages = Math.ceil(posts.length / postsPerPage)
 
   return (
-    <div>
+    <Layout>
       <Head>
-        <title>게시글 목록</title>
-        <link rel="icon" href="/favicon.ico" />
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4150138337602380"
-        crossorigin="anonymous"></script>
+        <title>검색 결과 - LJC Blog</title>
       </Head>
-      <Header />
-      {loading ? (
-        <div className={CommonStyle.loading_overlay}>
-          <img src="/image/loading.gif" alt="Loading" className={CommonStyle.loading_spinner}/>
+
+      <div className="py-8">
+        <div className="mb-10 border-b pb-4">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+            {posts.length > 0 ? `"${router.query.keyword}" 검색 결과` : '검색 결과가 없습니다.'}
+          </h2>
         </div>
-        ):(
-      <div id="main">
-        {posts.length > 0 ? ( 
-        <div><h3>검색결과</h3></div>
-         ) : (
-          <div><h3>검색결과 0건</h3></div>
-          )}
-        <section className="posts">
-          {currentPosts.map((post) => (
-                <article key={post.id}>
-                  <header>
-                    <span className="date">{post.ins_ymdhms}</span>
-                    <h2>{post.title}</h2>
-                  </header>
+
+        {loading ? (
+          <div className="flex justify-center py-20">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          </div>
+        ) : (
+          <div className="space-y-12">
+            {currentPosts.map((post) => (
+              <article key={post.id} className="group flex flex-col-reverse md:flex-row gap-6 items-start pb-12 border-b border-gray-100 dark:border-gray-800 last:border-0">
+                <div className="flex-1">
                   <Link href={`/board/BoardWrite?id=${post.id}&content=${post.title.replace(/\s+/g, '-')}`}>
-                    <span className="image fit"><img src={post.thumbnail_url} alt="" /></span>
-                      <p>{post.privew_content}</p>
-                    <ul className="actions special">
-                      <li><span className="button">Full Story</span></li>
-                    </ul>
+                    <span className="text-sm text-blue-500 font-medium mb-2 block">{post.ins_ymdhms}</span>
+                    <h3 className="text-xl lg:text-2xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-blue-600 transition-colors leading-snug">
+                      {post.title}
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-400 line-clamp-3 leading-relaxed mb-4">
+                      {post.privew_content}
+                    </p>
                   </Link>
-                </article>
+                </div>
+                {post.thumbnail_url && (
+                  <div className="w-full md:w-48 h-32 flex-shrink-0 overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800">
+                    <Link href={`/board/BoardWrite?id=${post.id}&content=${post.title.replace(/\s+/g, '-')}`}>
+                      <img 
+                        src={post.thumbnail_url} 
+                        alt={post.title} 
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </Link>
+                  </div>
+                )}
+              </article>
             ))}
-          </section>
-          
-          <footer>
-              <div className="pagination">
-                <a href="#main" className={`previous ${currentPage === 1 ? 'disabled' : ''}`}
-                  onClick={() => currentPage > 1 && paginate(currentPage - 1)}>
-                  Prev
-                </a>
-                {[...Array(Math.ceil(posts.length / postsPerPage)).keys()].map((number) => (
-                  <a href="#main" key={number + 1} className={`page ${currentPage === number + 1 ? 'active' : ''}`}
-                    onClick={() => paginate(number + 1)}>
-                    {number + 1}
-                  </a>
-                ))}
-                <a href="#main" className={`next ${currentPage === Math.ceil(posts.length / postsPerPage) ? 'disabled' : ''}`}
-                  onClick={() => currentPage < Math.ceil(posts.length / postsPerPage) && paginate(currentPage + 1)}>
-                  Next
-                </a>
-              </div>
-            </footer>
+          </div>
+        )}
+
+        {totalPages > 1 && (
+          <nav className="flex justify-center mt-12 gap-2">
+            {[...Array(totalPages).keys()].map((n) => (
+              <button
+                key={n + 1}
+                onClick={() => {
+                  setCurrentPage(n + 1)
+                  window.scrollTo(0, 0)
+                }}
+                className={`w-10 h-10 border rounded flex items-center justify-center transition-colors ${
+                  currentPage === n + 1 
+                    ? 'bg-blue-600 !text-white border-blue-600 shadow-lg scale-110' 
+                    : 'hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-400'
+                }`}
+              >
+                {n + 1}
+              </button>
+            ))}
+          </nav>
+        )}
       </div>
-      )}
-
-      <footer className={styles.footer}>
-          <p>
-            <a href="https://github.com/LJC0831/my-blog"
-                target="_blank"
-                rel="noopener noreferrer">
-              <span>저자 : LJC</span><br/>
-              <span>이메일 : leejc831@naver.com</span><br/>
-              <span>Copyright 2024. cocoder. All Rights Reserved.</span>
-            </a>
-          </p>
-      </footer>
-      
-    </div>
+    </Layout>
   )
-};
-
-const mainContent = {
-  display: 'flex'
-};
+}

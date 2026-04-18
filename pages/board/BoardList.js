@@ -1,116 +1,140 @@
 import Head from 'next/head'
-import {React, useState, useEffect } from 'react';
-import { useRouter } from 'next/router';
-import 'react-quill/dist/quill.snow.css'; // 에디터의 스타일을 불러옵니다.
-import Header from './Header';
-import Footer from './Footer';
-import { Search01 } from '../api/BoardList_api';
-import CommonStyle from '../../styles/common.module.css';
-import Link from 'next/link';
+import { useState, useEffect } from 'react'
+import { useRouter } from 'next/router'
+import Link from 'next/link'
+import { Search01 } from '../api/BoardList_api'
+import Layout from '../../components/Layout'
 
 function BoardList() {
-  const router = useRouter();
-  const { board_type } = router.query;
-  const [loading, setLoading] = useState(true);
-  const [posts, setPosts] = useState([]);
-  const [isLoginYn, setIsLogin] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const postsPerPage = 8; //페이징할 컨텐츠 개수
+  const router = useRouter()
+  const { board_type } = router.query
+  const [loading, setLoading] = useState(true)
+  const [posts, setPosts] = useState([])
+  const [isLoginYn, setIsLogin] = useState(false)
+  const [currentPage, setCurrentPage] = useState(1)
+  const postsPerPage = 6
 
   useEffect(() => {
-    const loginYn = localStorage.getItem(process.env.NEXT_PUBLIC_IS_LOGGED_IN);
-    setIsLogin(loginYn === 'true');
-    // 여기에서 게시글 데이터를 가져오는 API 호출 또는 데이터 로딩 로직을 작성
-    // 이 예제에서는 더미 데이터를 사용
+    const loginYn = localStorage.getItem(process.env.NEXT_PUBLIC_IS_LOGGED_IN)
+    setIsLogin(loginYn === 'true')
+    
     const fetchData = async () => {
       try {
-        setTimeout(() => {
-          Search01(board_type).then((data) => {
-            if(data.length > 0){
-              setPosts(data);
-              setLoading(false);
-            }
-          });
-        }, 100);
+        if (!board_type) return
+        const data = await Search01(board_type)
+        setPosts(data || [])
+        setLoading(false)
       } catch (error) {
-        console.error('데이터를 가져오는 중 오류가 발생했습니다.', error);
+        setLoading(false)
       }
-    };
-    fetchData();
-  }, [board_type]);
+    }
+    fetchData()
+  }, [board_type])
 
-  //페이징 처리
-  const indexOfLastPost = currentPage * postsPerPage;
-  const indexOfFirstPost = indexOfLastPost - postsPerPage;
-  const currentPosts = posts.slice(indexOfFirstPost, indexOfLastPost);
-  const paginate = (pageNumber) => setCurrentPage(pageNumber);
+  const indexOfLastPost = currentPage * postsPerPage
+  const currentPosts = posts.slice(indexOfLastPost - postsPerPage, indexOfLastPost)
+  const totalPages = Math.ceil(posts.length / postsPerPage)
 
   return (
-    <div>
+    <Layout>
       <Head>
-        <title>게시글 목록</title>
-        <link rel="icon" href="/favicon.ico" />
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4150138337602380"
-        crossorigin="anonymous"></script>
+        <title>{board_type || 'POSTS'} - LJC Blog</title>
       </Head>
-      <Header />
-      <div id="main">
-        
-      { isLoginYn && 
-        <div>
-          <Link href={`/board/BoardWrite?id=${board_type}`}>
-            <button>새글추가</button>
-          </Link>
-        </div>
-      }
-      {loading ? (
-                <div className={CommonStyle.loading_overlay}>
-                  <img src="/image/loading.gif" alt="Loading" className={CommonStyle.loading_spinner}/>
-                </div>
-              ) : (
-                <section className="posts">
-                  {currentPosts.map((post) => (
-                        <article key={post.id}>
-                          <Link href={`/board/BoardWrite?id=${post.id}&content=${post.title.replace(/\s+/g, '-')}`}>
-                            <header>
-                              <span className="date">{post.ins_ymdhms}</span>
-                              <h2>{post.title}</h2>
-                            </header>
-                            
-                              <span className="image fit"><img src={post.thumbnail_url} alt="" /></span>
-                                <p>{post.privew_content}</p>
-                              <ul className="actions special">
-                                <li><span className="button">Full Story</span></li>
-                              </ul>
-                          </Link>
-                        </article>
-                    ))}
-                  </section>
-              )
-      }
-          <footer>
-              <div className="pagination">
-                <a href="#main" className={`previous ${currentPage === 1 ? 'disabled' : ''}`}
-                  onClick={() => currentPage > 1 && paginate(currentPage - 1)}>
-                  Prev
-                </a>
-                {[...Array(Math.ceil(posts.length / postsPerPage)).keys()].map((number) => (
-                  <a href="#main" key={number + 1} className={`page ${currentPage === number + 1 ? 'active' : ''}`}
-                    onClick={() => paginate(number + 1)}>
-                    {number + 1}
-                  </a>
-                ))}
-                <a href="#main" className={`next ${currentPage === Math.ceil(posts.length / postsPerPage) ? 'disabled' : ''}`}
-                  onClick={() => currentPage < Math.ceil(posts.length / postsPerPage) && paginate(currentPage + 1)}>
-                  Next
-                </a>
-              </div>
-            </footer>
 
+      <div className="space-y-12">
+        <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-gray-100 dark:border-gray-800 pb-10">
+          <div>
+            <span className="text-blue-600 dark:text-blue-400 font-bold text-xs uppercase tracking-[0.2em] mb-2 block">Archive</span>
+            <h2 className="text-4xl font-black text-gray-900 dark:text-white tracking-tighter">
+              {board_type || 'Selected Works'}
+            </h2>
+          </div>
+          {isLoginYn && (
+            <Link href={`/board/BoardWrite?id=${board_type}`}>
+              <button className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-2xl transition-all shadow-lg shadow-blue-200 dark:shadow-none active:scale-95">
+                새 글 작성하기
+              </button>
+            </Link>
+          )}
+        </header>
+
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+            {[1, 2, 3, 4].map(i => (
+              <div key={i} className="animate-pulse bg-gray-100 dark:bg-gray-800 rounded-[2.5rem] h-96"></div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-16">
+            {currentPosts.length > 0 ? (
+              currentPosts.map((post) => (
+                <article key={post.id} className="group cursor-pointer">
+                  <Link href={`/board/BoardWrite?id=${post.id}&content=${post.title.replace(/\s+/g, '-')}`}>
+                    <div className="relative aspect-[16/11] mb-8 overflow-hidden rounded-[2.5rem] bg-gray-100 dark:bg-gray-800 shadow-[0_20px_50px_rgba(0,0,0,0.05)] dark:shadow-none ring-1 ring-gray-100 dark:ring-gray-800">
+                      {post.thumbnail_url ? (
+                        <img 
+                          src={post.thumbnail_url} 
+                          alt={post.title} 
+                          className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 text-gray-300 dark:text-gray-600 font-black text-2xl uppercase tracking-tighter">
+                          No Image
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-8">
+                        <span className="text-white font-bold text-sm tracking-widest uppercase">Read Article →</span>
+                      </div>
+                    </div>
+                    
+                    <div className="px-2">
+                      <div className="flex items-center gap-3 mb-4">
+                        <span className="text-[10px] font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest py-1 px-2 bg-blue-50 dark:bg-blue-900/30 rounded-lg">
+                          {post.board_nm || 'Insight'}
+                        </span>
+                        <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{post.ins_ymdhms}</span>
+                      </div>
+                      <h3 className="text-2xl font-black text-gray-900 dark:text-white mb-4 leading-[1.2] group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors tracking-tight">
+                        {post.title}
+                      </h3>
+                      <p className="text-gray-500 dark:text-gray-400 line-clamp-2 leading-relaxed text-sm font-medium">
+                        {post.privew_content}
+                      </p>
+                    </div>
+                  </Link>
+                </article>
+              ))
+            ) : (
+              <div className="col-span-full text-center py-32 border-2 border-dashed border-gray-100 dark:border-gray-800 rounded-[3rem]">
+                <p className="text-gray-400 font-bold text-lg">아직 등록된 포스트가 없습니다.</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {totalPages > 1 && (
+          <nav className="flex justify-center pt-16 gap-3">
+            {[...Array(totalPages).keys()].map((n) => (
+              <button
+                key={n + 1}
+                onClick={() => {
+                  setCurrentPage(n + 1)
+                  window.scrollTo({ top: 0, behavior: 'smooth' })
+                }}
+                className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black transition-all ${
+                  currentPage === n + 1 
+                    ? 'bg-gray-900 dark:bg-blue-600 !text-white shadow-2xl scale-110' 
+                    : 'bg-white dark:bg-gray-900 text-gray-400 hover:text-gray-900 dark:hover:text-white border border-gray-100 dark:border-gray-800'
+                }`}
+              >
+                {n + 1}
+              </button>
+            ))}
+          </nav>
+        )}
       </div>
-      <Footer/>
-    </div>
-  );
+    </Layout>
+  )
 }
 
 export default BoardList;

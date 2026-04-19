@@ -15,10 +15,10 @@ function BoardList({ initialPosts, board_type }) {
   const [currentPage, setCurrentPage] = useState(1)
   const postsPerPage = 6
 
-  // 1. 로그인 상태 체크
+  // 1. 로그인 상태 체크 (토큰 존재 여부로 변경)
   useEffect(() => {
-    const loginYn = localStorage.getItem(process.env.NEXT_PUBLIC_IS_LOGGED_IN)
-    setIsLogin(loginYn === 'true')
+    const token = localStorage.getItem('blog_token')
+    setIsLogin(!!token)
   }, [])
 
   // 2. URL 쿼리 파라미터가 변경될 때마다 데이터 동기화 (가장 중요)

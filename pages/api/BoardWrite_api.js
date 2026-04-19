@@ -1,11 +1,13 @@
 import api from '../api/api';
 
 export async function save01(title, content, privew, board_type) {
+    const token = localStorage.getItem('blog_token'); // 저장된 토큰 가져오기
     try {
         const response = await fetch(`${api}/api/blog/BoardInsert`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
           },
           body: JSON.stringify({
             title: title,
@@ -16,12 +18,12 @@ export async function save01(title, content, privew, board_type) {
         });
   
         if (response.ok) {
-          // 저장성공
+          return true;
         } else {
-          // 저장실패
+          return false;
         }
       } catch (error) {
-        // 오류발생
+        return false;
       }
 }
 
@@ -50,11 +52,13 @@ export async function save02(id, commentData, ins_user_id) {
 }
 
 export async function update01(title, content, privew, id) {
+    const token = localStorage.getItem('blog_token');
     try {
         const response = await fetch(`${api}/api/blog/BoardUpdate`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
           },
           body: JSON.stringify({
             title: title,
@@ -65,12 +69,12 @@ export async function update01(title, content, privew, id) {
         });
   
         if (response.ok) {
-          // 저장성공
+          return true;
         } else {
-          // 저장실패
+          return false;
         }
       } catch (error) {
-        // 오류발생
+        return false;
       }
 }
 
@@ -168,6 +172,7 @@ export async function Search04(board_id) {
 }
 
 export async function upload01(html, board_type, board_id) {
+  const token = localStorage.getItem('blog_token');
   try {
       const chunkSize = 100000;
       let start = 0;
@@ -180,6 +185,7 @@ export async function upload01(html, board_type, board_id) {
               method: 'POST',
               headers: {
                   'Content-Type': 'text/plain',
+                  'Authorization': `Bearer ${token}`
               },
               body: chunk,
           });
@@ -193,6 +199,7 @@ export async function upload01(html, board_type, board_id) {
                   method: 'POST',
                   headers: {
                       'Content-Type': 'text/plain',
+                      'Authorization': `Bearer ${token}`
                   },
                   body: 'LASTCHUNK',
               });
@@ -206,11 +213,13 @@ export async function upload01(html, board_type, board_id) {
 }
 
 export async function fileStatUpdate(id) {
+  const token = localStorage.getItem('blog_token');
   try {
     const response = await fetch(`${api}/api/blog/board/fileStatUpdate`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
       },
       body: JSON.stringify({ id }),
     });
@@ -226,18 +235,22 @@ export async function fileStatUpdate(id) {
 }
 
 export async function ThumbnailUpload(formData) {
+  const token = localStorage.getItem('blog_token');
   try {
     const response = await fetch(`${api}/api/blog/ThumbnailUpload`, {
       method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      },
       body: formData,
     });
 
     if (response.ok) {
-      // 성공
+      return true;
     } else {
-      // 실패
+      return false;
     }
   } catch (error) {
-    // 오류
+    return false;
   }
 }

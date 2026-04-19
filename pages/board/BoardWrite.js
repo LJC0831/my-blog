@@ -40,7 +40,7 @@ function BoardWrite({ initialData, relatedPosts, initialComments, id, isLoginIni
   const [commentText, setcommentText] = useState('')
   const [commentData, setCommentData] = useState(initialComments || [])
   const [relationData] = useState(relatedPosts || [])
-  const [isEditing, setIsEditing] = useState(false)
+  const [isEditing, setIsEditing] = useState(isNaN(id)) // 숫자가 아니면(새 글) 편집 모드 시작
   const [isLoading, setIsLoading] = useState(false)
 
   const modules = {
@@ -64,8 +64,8 @@ function BoardWrite({ initialData, relatedPosts, initialComments, id, isLoginIni
         await update01(title, html.replace(/'/g, "\\'"), privew, id)
       } else {
         const html = await upload01(addLineIndex(introText), id, '')
-        await save01(title, html?.replace(/'/g, "\\'") || '', privew, id)
-        router.push(`/board/BoardList?board_type=${id}`)
+        const result = await save01(title, html?.replace(/'/g, "\\'") || '', privew, id)
+        if (result) router.push(`/board/BoardList?board_type=${id}`)
       }
       setIsEditing(false)
     } else {
@@ -93,8 +93,8 @@ function BoardWrite({ initialData, relatedPosts, initialComments, id, isLoginIni
   }
 
   useEffect(() => {
-    const loginYn = localStorage.getItem(process.env.NEXT_PUBLIC_IS_LOGGED_IN)
-    setIsLogin(loginYn === 'true')
+    const token = localStorage.getItem('blog_token')
+    setIsLogin(!!token)
   }, [])
 
   return (

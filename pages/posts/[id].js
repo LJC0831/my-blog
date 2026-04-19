@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { useState, useEffect, Fragment } from 'react'
 import Head from 'next/head'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -33,6 +33,13 @@ function injectAltTags(html, title) {
 }
 
 export default function PostDetail({ initialData, relatedPosts, initialComments, id }) {
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+
+  useEffect(() => {
+    const token = localStorage.getItem('blog_token')
+    setIsLoggedIn(!!token)
+  }, [])
+
   if (!initialData) return <Layout><div>Post not found</div></Layout>
 
   const title = initialData.title || ''
@@ -86,11 +93,19 @@ export default function PostDetail({ initialData, relatedPosts, initialComments,
       </Head>
 
       <article className="py-4">
-        <header className="mb-8 border-b border-gray-100 dark:border-gray-800 pb-6">
+        <header className="mb-8 border-b border-gray-100 dark:border-gray-800 pb-6 relative">
           <span className="text-blue-500 font-bold text-[10px] mb-2 block uppercase tracking-[0.2em]">{date}</span>
-          <h1 className="text-3xl lg:text-4xl font-black text-gray-900 dark:text-white mb-4 leading-tight tracking-tight">
+          <h1 className="text-3xl lg:text-4xl font-black text-gray-900 dark:text-white mb-4 leading-tight tracking-tight pr-20">
             {addLineBreaks(title)}
           </h1>
+          
+          {isLoggedIn && (
+            <Link href={`/board/BoardWrite?id=${id}`}>
+              <button className="absolute top-0 right-0 px-4 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-blue-600 hover:text-white text-gray-600 dark:text-gray-400 text-[10px] font-black rounded-xl transition-all shadow-sm active:scale-95">
+                수정하기
+              </button>
+            </Link>
+          )}
         </header>
 
         <div className="prose dark:prose-invert min-h-[400px]">

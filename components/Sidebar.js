@@ -10,8 +10,9 @@ export default function Sidebar({ isOpen, onClose }) {
   const [isLoggedIn, setIsLoggedIn] = useState(false)
 
   useEffect(() => {
-    const loginStatus = localStorage.getItem(process.env.NEXT_PUBLIC_IS_LOGGED_IN)
-    setIsLoggedIn(loginStatus === 'true')
+    // 토큰 존재 여부로 로그인 상태 판단
+    const token = localStorage.getItem('blog_token')
+    setIsLoggedIn(!!token)
 
     Search01().then((data) => {
       const filtered = data?.filter(cat => 
@@ -25,7 +26,8 @@ export default function Sidebar({ isOpen, onClose }) {
   const handleAdminClick = async () => {
     if (isLoggedIn) {
       if (confirm('로그아웃 하시겠습니까?')) {
-        localStorage.setItem(process.env.NEXT_PUBLIC_IS_LOGGED_IN, 'false')
+        localStorage.removeItem('blog_token') // 토큰 삭제
+        localStorage.removeItem('isLoggedIn') // 기존 플래그도 만약을 위해 삭제
         setIsLoggedIn(false)
         window.location.reload()
       }
@@ -33,8 +35,8 @@ export default function Sidebar({ isOpen, onClose }) {
       const pwd = prompt('관리자 비밀번호를 입력하세요.')
       if (pwd) {
         const res = await login01(pwd)
-        if (res && res.length > 0) {
-          localStorage.setItem(process.env.NEXT_PUBLIC_IS_LOGGED_IN, 'true')
+        if (res && res.length > 0 && res[0].success) {
+          localStorage.setItem('blog_token', res[0].token) // 토큰 저장
           setIsLoggedIn(true)
           alert('관리자로 로그인되었습니다.')
           window.location.reload()

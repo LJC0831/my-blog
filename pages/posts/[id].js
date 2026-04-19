@@ -15,13 +15,30 @@ function addLineBreaks(text) {
   ))
 }
 
+// 본문 이미지에 Alt 태그를 자동 삽입하는 함수 (SEO 최적화)
+function injectAltTags(html, title) {
+  if (!html) return '';
+  let index = 1;
+  return html.replace(/<img\s+([^>]*src="[^"]*"[^>]*)>/gi, (match, p1) => {
+    // alt 속성이 없거나 비어있는 경우에만 자동 삽입
+    if (!/alt=/i.test(p1) || /alt=""/i.test(p1) || /alt="undefined"/i.test(p1)) {
+      const altText = `${title} - 상세 이미지 ${index++}`;
+      if (/alt=(""|"undefined")/i.test(p1)) {
+        return `<img ${p1.replace(/alt=(""|"undefined")/i, `alt="${altText}"`)}>`;
+      }
+      return `<img alt="${altText}" ${p1}>`;
+    }
+    return match;
+  });
+}
+
 export default function PostDetail({ initialData, relatedPosts, initialComments, id }) {
   if (!initialData) return <Layout><div>Post not found</div></Layout>
 
   const title = initialData.title || ''
   const description = initialData.privew_content || ''
   const date = initialData.ins_ymdhms || ''
-  const content = initialData.content || ''
+  const content = injectAltTags(initialData.content || '', title)
   const thumbnail = initialData.thumbnail_url || ''
 
   return (

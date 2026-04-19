@@ -47,7 +47,7 @@ export default function PostDetail({ initialData, relatedPosts, initialComments,
     "@type": "BlogPosting",
     "headline": title,
     "description": description,
-    "image": thumbnail || "https://www.develop-blog.pe.kr/logo.png",
+    "image": thumbnail || "https://www.develop-blog.pe.kr/favicon.ico",
     "datePublished": date,
     "author": {
       "@type": "Person",
@@ -58,7 +58,7 @@ export default function PostDetail({ initialData, relatedPosts, initialComments,
       "name": "LJC Developer Blog",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://www.develop-blog.pe.kr/logo.png"
+        "url": "https://www.develop-blog.pe.kr/favicon.ico"
       }
     },
     "mainEntityOfPage": {

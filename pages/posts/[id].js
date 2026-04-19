@@ -41,6 +41,32 @@ export default function PostDetail({ initialData, relatedPosts, initialComments,
   const content = injectAltTags(initialData.content || '', title)
   const thumbnail = initialData.thumbnail_url || ''
 
+  // JSON-LD 구조화 데이터 생성 (SEO 최적화)
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": title,
+    "description": description,
+    "image": thumbnail || "https://www.develop-blog.pe.kr/logo.png",
+    "datePublished": date,
+    "author": {
+      "@type": "Person",
+      "name": initialData.ins_user_nm || "이재춘"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "LJC Developer Blog",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.develop-blog.pe.kr/logo.png"
+      }
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": `https://www.develop-blog.pe.kr/posts/${id}`
+    }
+  };
+
   return (
     <Layout>
       <Head>
@@ -51,6 +77,12 @@ export default function PostDetail({ initialData, relatedPosts, initialComments,
         {thumbnail && <meta property="og:image" content={thumbnail} />}
         <meta property="og:type" content="article" />
         <link rel="canonical" href={`https://www.develop-blog.pe.kr/posts/${id}`} />
+        
+        {/* JSON-LD 삽입 */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
       </Head>
 
       <article className="py-4">

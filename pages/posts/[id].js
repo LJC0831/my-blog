@@ -2,7 +2,8 @@ import { useState, useEffect, Fragment } from 'react'
 import Head from 'next/head'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Search01, Search02, Search03 } from '../api/BoardWrite_api'
+import { useRouter } from 'next/router'
+import { Search01, Search02, Search03, delete01 } from '../api/BoardWrite_api'
 import Layout from '../../components/Layout'
 
 function addLineBreaks(text) {
@@ -33,12 +34,28 @@ function injectAltTags(html, title) {
 }
 
 export default function PostDetail({ initialData, relatedPosts, initialComments, id }) {
+  const router = useRouter()
   const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   useEffect(() => {
     const token = localStorage.getItem('blog_token')
     setIsLoggedIn(!!token)
   }, [])
+
+  const handleDelete = async () => {
+    if (confirm('정말 이 게시글을 삭제하시겠습니까?\n복구할 수 없으며 관련 이미지와 댓글도 모두 삭제됩니다.')) {
+      setIsDeleting(true)
+      const success = await delete01(id)
+      if (success) {
+        alert('게시글이 삭제되었습니다.')
+        router.push(`/board/BoardList?board_type=${initialData.board_type}`)
+      } else {
+        alert('삭제 중 오류가 발생했습니다.')
+        setIsDeleting(false)
+      }
+    }
+  }
 
   if (!initialData) return <Layout><div>Post not found</div></Layout>
 
@@ -95,16 +112,25 @@ export default function PostDetail({ initialData, relatedPosts, initialComments,
       <article className="py-4">
         <header className="mb-8 border-b border-gray-100 dark:border-gray-800 pb-6 relative">
           <span className="text-blue-500 font-bold text-[10px] mb-2 block uppercase tracking-[0.2em]">{date}</span>
-          <h1 className="text-3xl lg:text-4xl font-black text-gray-900 dark:text-white mb-4 leading-tight tracking-tight pr-20">
+          <h1 className="text-3xl lg:text-4xl font-black text-gray-900 dark:text-white mb-4 leading-tight tracking-tight pr-40">
             {addLineBreaks(title)}
           </h1>
           
           {isLoggedIn && (
-            <Link href={`/board/BoardWrite?id=${id}`}>
-              <button className="absolute top-0 right-0 px-4 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-blue-600 hover:text-white text-gray-600 dark:text-gray-400 text-[10px] font-black rounded-xl transition-all shadow-sm active:scale-95">
-                수정하기
+            <div className="absolute top-0 right-0 flex gap-2">
+              <button 
+                onClick={handleDelete}
+                disabled={isDeleting}
+                className="px-4 py-2 bg-red-50 dark:bg-red-900/20 hover:bg-red-600 hover:text-white text-red-600 dark:text-red-400 text-[10px] font-black rounded-xl transition-all shadow-sm active:scale-95 disabled:opacity-50"
+              >
+                {isDeleting ? '삭제 중...' : '삭제하기'}
               </button>
-            </Link>
+              <Link href={`/board/BoardWrite?id=${id}`}>
+                <button className="px-4 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-blue-600 hover:text-white text-gray-600 dark:text-gray-400 text-[10px] font-black rounded-xl transition-all shadow-sm active:scale-95">
+                  수정하기
+                </button>
+              </Link>
+            </div>
           )}
         </header>
 

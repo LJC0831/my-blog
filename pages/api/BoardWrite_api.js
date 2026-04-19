@@ -213,9 +213,13 @@ export async function upload01(html, board_type, board_id) {
 }
 
 export async function fileStatUpdate(id) {
+  // ... (기존 로직 유지)
+}
+
+export async function delete01(id) {
   const token = localStorage.getItem('blog_token');
   try {
-    const response = await fetch(`${api}/api/blog/board/fileStatUpdate`, {
+    const response = await fetch(`${api}/api/blog/BoardDelete`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

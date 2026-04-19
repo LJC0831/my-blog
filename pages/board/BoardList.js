@@ -86,7 +86,7 @@ function BoardList({ initialPosts, board_type }) {
             {currentPosts.length > 0 ? (
               currentPosts.map((post, idx) => (
                 <article key={post.id} className="group cursor-pointer">
-                  <Link href={`/board/BoardWrite?id=${post.id}&content=${post.title?.replace(/\s+/g, '-')}`}>
+                  <Link href={`/posts/${post.id}`}>
                     <div className="relative aspect-[16/11] mb-8 overflow-hidden rounded-[2.5rem] bg-gray-100 dark:bg-gray-800 shadow-[0_20px_50px_rgba(0,0,0,0.05)] dark:shadow-none ring-1 ring-gray-100 dark:ring-gray-800 border-none">
                       {post.thumbnail_url ? (
                         <Image 

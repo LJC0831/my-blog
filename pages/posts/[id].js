@@ -1,0 +1,104 @@
+import { Fragment } from 'react'
+import Head from 'next/head'
+import Link from 'next/link'
+import Image from 'next/image'
+import { Search01, Search02, Search03 } from '../api/BoardWrite_api'
+import Layout from '../../components/Layout'
+
+function addLineBreaks(text) {
+  if (!text) return ''
+  return text.split('\n').map((line, index) => (
+    <Fragment key={index}>
+      {line}
+      <br />
+    </Fragment>
+  ))
+}
+
+export default function PostDetail({ initialData, relatedPosts, initialComments, id }) {
+  if (!initialData) return <Layout><div>Post not found</div></Layout>
+
+  const title = initialData.title || ''
+  const description = initialData.privew_content || ''
+  const date = initialData.ins_ymdhms || ''
+  const content = initialData.content || ''
+  const thumbnail = initialData.thumbnail_url || ''
+
+  return (
+    <Layout>
+      <Head>
+        <title>{title} - LJC Blog</title>
+        <meta name="description" content={description} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        {thumbnail && <meta property="og:image" content={thumbnail} />}
+        <meta property="og:type" content="article" />
+        <link rel="canonical" href={`https://www.develop-blog.pe.kr/posts/${id}`} />
+      </Head>
+
+      <article className="py-4">
+        <header className="mb-8 border-b border-gray-100 dark:border-gray-800 pb-6">
+          <span className="text-blue-500 font-bold text-[10px] mb-2 block uppercase tracking-[0.2em]">{date}</span>
+          <h1 className="text-3xl lg:text-4xl font-black text-gray-900 dark:text-white mb-4 leading-tight tracking-tight">
+            {addLineBreaks(title)}
+          </h1>
+        </header>
+
+        <div className="prose dark:prose-invert min-h-[400px]">
+          <div 
+            className="text-lg leading-relaxed text-gray-800 dark:text-gray-200"
+            dangerouslySetInnerHTML={{ __html: content }} 
+          />
+        </div>
+
+        {/* 관련글 섹션 */}
+        {relatedPosts.length > 0 && (
+          <section className="mt-20 border-t pt-10">
+            <h3 className="text-xl font-bold mb-8">Related Posts</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {relatedPosts.map((post) => (
+                <Link key={post.id} href={`/posts/${post.id}`}>
+                  <div className="group flex gap-4 items-center p-4 border border-transparent hover:border-blue-500 dark:hover:border-blue-400 rounded-2xl transition-all">
+                    <div className="relative w-20 h-20 flex-shrink-0 bg-gray-100 dark:bg-gray-800 rounded-xl overflow-hidden">
+                      {post.thumbnail_url && <Image src={post.thumbnail_url} fill sizes="80px" className="object-cover" alt="" />}
+                    </div>
+                    <div>
+                      <h4 className="font-bold group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors line-clamp-1">{post.title}</h4>
+                      <p className="text-[10px] text-gray-400 font-bold uppercase mt-1">{post.ins_ymdhms}</p>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+      </article>
+    </Layout>
+  )
+}
+
+export async function getServerSideProps(context) {
+  const { id } = context.params
+  try {
+    const [postRes, relatedRes, commentRes] = await Promise.all([
+      Search01(id),
+      Search03(id),
+      Search02(id)
+    ])
+
+    if (!postRes?.[0]) {
+      return { notFound: true }
+    }
+
+    return { 
+      props: { 
+        id,
+        initialData: postRes[0],
+        relatedPosts: relatedRes || [],
+        initialComments: commentRes || []
+      } 
+    }
+  } catch (error) {
+    return { notFound: true }
+  }
+}

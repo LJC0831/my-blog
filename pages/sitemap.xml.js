@@ -13,10 +13,9 @@ function generateSiteMap(posts) {
      </url>
      ${posts
        .map(({ id, title }) => {
-         const slug = encodeURIComponent(title?.replace(/\s+/g, '-'))
          return `
        <url>
-           <loc>${`${EXTERNAL_DATA_URL}/board/BoardWrite?id=${id}&amp;content=${slug}`}</loc>
+           <loc>${`${EXTERNAL_DATA_URL}/posts/${id}`}</loc>
            <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
        </url>
      `;

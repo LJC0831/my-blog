@@ -44,8 +44,8 @@ export default function Intro() {
   }
 
   useEffect(() => {
-    const loginYn = localStorage.getItem(process.env.NEXT_PUBLIC_IS_LOGGED_IN)
-    setIsLogin(loginYn === 'true')
+    const token = localStorage.getItem('blog_token')
+    setIsLogin(!!token)
     Search01().then((data) => {
       if (data && data[0]) {
         setSubject(data[0].subject)

@@ -58,8 +58,12 @@ export default function SearchList() {
             {currentPosts.map((post) => (
               <article key={post.id} className="group flex flex-col-reverse md:flex-row gap-6 items-start pb-12 border-b border-gray-50 dark:border-gray-900 last:border-0">
                 <div className="flex-1">
-                  <Link href={`/board/BoardWrite?id=${post.id}&content=${post.title?.replace(/\s+/g, '-')}`}>
-                    <span className="text-[10px] text-blue-500 font-bold uppercase tracking-wider mb-2 block">{post.ins_ymdhms}</span>
+                  <Link href={`/posts/${post.id}`}>
+                    <div className="flex items-center gap-3 mb-2">
+                      <span className="text-[10px] text-blue-500 font-bold uppercase tracking-wider block">{post.ins_ymdhms}</span>
+                      <span className="w-1 h-1 rounded-full bg-gray-300 dark:bg-gray-700"></span>
+                      <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Views {post.views_count || 0}</span>
+                    </div>
                     <h3 className="text-xl font-black text-gray-900 dark:text-white mb-3 group-hover:text-blue-600 transition-colors leading-snug tracking-tight">
                       {post.title}
                     </h3>
@@ -70,7 +74,7 @@ export default function SearchList() {
                 </div>
                 {post.thumbnail_url && (
                   <div className="relative w-full md:w-40 h-28 flex-shrink-0 overflow-hidden rounded-2xl bg-gray-100 dark:bg-gray-800 shadow-sm border-none">
-                    <Link href={`/board/BoardWrite?id=${post.id}&content=${post.title?.replace(/\s+/g, '-')}`}>
+                    <Link href={`/posts/${post.id}`}>
                       <Image 
                         src={post.thumbnail_url} 
                         alt={post.title || 'search result'} 

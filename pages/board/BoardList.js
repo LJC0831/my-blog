@@ -113,6 +113,8 @@ function BoardList({ initialPosts, board_type }) {
                           {post.board_nm || 'Insight'}
                         </span>
                         <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{post.ins_ymdhms}</span>
+                        <span className="w-1 h-1 rounded-full bg-gray-300 dark:bg-gray-700"></span>
+                        <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Views {post.views_count || 0}</span>
                       </div>
                       <h3 className="text-2xl font-black text-gray-900 dark:text-white mb-4 leading-[1.2] group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors tracking-tight border-none">
                         {post.title}

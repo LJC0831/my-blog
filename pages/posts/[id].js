@@ -111,7 +111,11 @@ export default function PostDetail({ initialData, relatedPosts, initialComments,
 
       <article className="py-4">
         <header className="mb-8 border-b border-gray-100 dark:border-gray-800 pb-6 relative">
-          <span className="text-blue-500 font-bold text-[10px] mb-2 block uppercase tracking-[0.2em]">{date}</span>
+          <div className="flex items-center gap-3 mb-2">
+            <span className="text-blue-500 font-bold text-[10px] uppercase tracking-[0.2em]">{date}</span>
+            <span className="w-1 h-1 rounded-full bg-gray-300 dark:bg-gray-700"></span>
+            <span className="text-gray-400 font-bold text-[10px] uppercase tracking-[0.2em]">Views {initialData.views_count || 0}</span>
+          </div>
           <h1 className="text-3xl lg:text-4xl font-black text-gray-900 dark:text-white mb-4 leading-tight tracking-tight pr-40">
             {addLineBreaks(title)}
           </h1>

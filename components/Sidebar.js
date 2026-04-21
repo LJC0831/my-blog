@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import ThemeToggle from './ThemeToggle'
 import { Search01, login01 } from '../pages/api/Header_api'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faHome, faFolder, faLock, faUnlock, faTimes } from '@fortawesome/free-solid-svg-icons'
+import { faHome, faFolder, faLock, faUnlock, faTimes, faRobot } from '@fortawesome/free-solid-svg-icons'
 
 export default function Sidebar({ isOpen, onClose }) {
   const [categories, setCategories] = useState([])
@@ -85,6 +85,14 @@ export default function Sidebar({ isOpen, onClose }) {
                   홈으로
                 </Link>
               </li>
+              {isLoggedIn && (
+                <li>
+                  <Link href="/admin/AiPost" onClick={onClose} className="group flex items-center px-3 py-2 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 rounded-lg transition-all">
+                    <FontAwesomeIcon icon={faRobot} className="w-3.5 h-3.5 mr-3 opacity-100" />
+                    AI 글쓰기
+                  </Link>
+                </li>
+              )}
             </ul>
           </section>
 

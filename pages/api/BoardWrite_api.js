@@ -18,7 +18,8 @@ export async function save01(title, content, privew, board_type) {
         });
   
         if (response.ok) {
-          return true;
+          const result = await response.json();
+          return result.id; // 신규 생성된 ID 반환
         } else {
           return false;
         }

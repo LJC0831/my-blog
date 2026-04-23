@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic'
 import { useRouter } from 'next/router'
 import { 
   save01, Search01, Search02, Search03, 
-  update01, save02 
+  update01, save02, ThumbnailUpload 
 } from '../api/BoardWrite_api'
 import Layout from '../../components/Layout'
 import api from '../api/api'
@@ -25,6 +25,7 @@ function addLineBreaks(text) {
 function BoardWrite({ initialData, relatedPosts, initialComments, id }) {
   const router = useRouter()
   const quillRef = useRef(null)
+  const thumbnailInputRef = useRef(null)
   
   const [title, setSubject] = useState(initialData?.title || '')
   const [privew, setPrivew] = useState(initialData?.privew_content || '')
@@ -37,12 +38,29 @@ function BoardWrite({ initialData, relatedPosts, initialComments, id }) {
   const [isEditing, setIsEditing] = useState(isNaN(id))
   const [isLoading, setIsLoading] = useState(false)
 
+  // 썸네일 관련 상태
+  const [thumbnailFile, setThumbnailFile] = useState(null)
+  const [thumbnailPreview, setThumbnailPreview] = useState(initialData?.thumbnail_url || '')
+
   useEffect(() => {
     const token = localStorage.getItem('blog_token')
     setIsLogin(!!token)
   }, [])
 
-  // 이미지 즉시 업로드 핸들러
+  // 썸네일 파일 선택 핸들러
+  const handleThumbnailChange = (e) => {
+    const file = e.target.files[0]
+    if (file) {
+      setThumbnailFile(file)
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        setThumbnailPreview(reader.result)
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+
+  // 이미지 즉시 업로드 핸들러 (에디터 본문용)
   const imageHandler = () => {
     const input = document.createElement('input')
     input.setAttribute('type', 'file')
@@ -91,18 +109,35 @@ function BoardWrite({ initialData, relatedPosts, initialComments, id }) {
     setIsLoading(true)
     if (isEditing) {
       try {
+        let currentId = id
         if (!isNaN(id)) {
             // 게시글 수정 (Update)
             await update01(title, introText.replace(/'/g, "\\'"), privew, id)
-            alert('수정되었습니다.')
-            router.push(`/posts/${id}`) // 수정 완료 후 상세 페이지로 이동
+            currentId = id
         } else {
             // 게시글 신규 저장 (Insert)
             const resultId = await save01(title, introText?.replace(/'/g, "\\'") || '', privew, id)
             if (resultId) {
-                alert('게시글이 저장되었습니다.')
-                router.push(`/board/BoardList?board_type=${id}`)
+                currentId = resultId
+            } else {
+                throw new Error('Save failed')
             }
+        }
+
+        // 썸네일 파일이 있으면 업로드
+        if (thumbnailFile && currentId) {
+          const formData = new FormData()
+          formData.append('file', thumbnailFile)
+          formData.append('fileName', encodeURIComponent(thumbnailFile.name))
+          formData.append('id', currentId)
+          await ThumbnailUpload(formData)
+        }
+
+        alert('저장되었습니다.')
+        if (isNaN(id)) {
+          router.push(`/board/BoardList?board_type=${id}`)
+        } else {
+          router.push(`/posts/${id}`)
         }
         setIsEditing(false)
       } catch (error) {
@@ -158,15 +193,51 @@ function BoardWrite({ initialData, relatedPosts, initialComments, id }) {
 
         <main className="min-h-[500px]">
           {isEditing ? (
-            <div className="quill-wrapper bg-white dark:bg-gray-900 rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-800 shadow-sm">
-                <ReactQuill 
-                    ref={quillRef}
-                    value={introText} 
-                    onChange={setIntroText} 
-                    modules={modules} 
-                    theme="snow" 
-                    placeholder="내용을 입력하세요..."
-                />
+            <div className="space-y-6">
+                {/* 썸네일 업로드 섹션 */}
+                <div className="thumbnail-upload-wrapper mb-8">
+                    <div 
+                        onClick={() => thumbnailInputRef.current?.click()}
+                        className="group relative w-full h-[300px] rounded-3xl border-2 border-dashed border-gray-200 dark:border-gray-800 flex flex-col items-center justify-center cursor-pointer overflow-hidden hover:border-blue-500 hover:bg-blue-50/30 dark:hover:bg-blue-900/10 transition-all duration-300"
+                    >
+                        {thumbnailPreview ? (
+                            <>
+                                <img src={thumbnailPreview} alt="Thumbnail Preview" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                    <div className="bg-white/20 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/30 text-white font-bold text-sm">
+                                        썸네일 이미지 변경하기
+                                    </div>
+                                </div>
+                            </>
+                        ) : (
+                            <div className="text-center space-y-3">
+                                <div className="w-16 h-16 bg-gray-50 dark:bg-gray-800 rounded-2xl flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
+                                    <span className="text-3xl">🖼️</span>
+                                </div>
+                                <p className="text-sm font-bold text-gray-500 dark:text-gray-400">대표 썸네일 이미지를 업로드하세요</p>
+                                <p className="text-xs text-gray-400">권장 사이즈: 1200 x 630 (1.91:1)</p>
+                            </div>
+                        )}
+                    </div>
+                    <input 
+                        type="file" 
+                        ref={thumbnailInputRef} 
+                        onChange={handleThumbnailChange} 
+                        className="hidden" 
+                        accept="image/*" 
+                    />
+                </div>
+
+                <div className="quill-wrapper bg-white dark:bg-gray-900 rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-800 shadow-sm">
+                    <ReactQuill 
+                        ref={quillRef}
+                        value={introText} 
+                        onChange={setIntroText} 
+                        modules={modules} 
+                        theme="snow" 
+                        placeholder="내용을 입력하세요..."
+                    />
+                </div>
             </div>
           ) : (
             <div 

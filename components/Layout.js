@@ -16,28 +16,29 @@ export default function Layout({ children }) {
   useEffect(() => {
     const pushAd = () => {
       try {
-        const adsbygoogle = window.adsbygoogle || [];
-        // 광고 단위 개수만큼 push가 호출되어야 함
-        adsbygoogle.push({});
-        adsbygoogle.push({});
+        const adsbygoogle = window.adsbygoogle || []
+        adsbygoogle.push({})
+        adsbygoogle.push({})
       } catch (e) {}
-    };
+    }
 
-    // 스크립트 로드 대기 후 실행
     if (window.adsbygoogle) {
-      pushAd();
+      pushAd()
     } else {
-      const timeout = setTimeout(pushAd, 1000);
-      return () => clearTimeout(timeout);
+      const timeout = setTimeout(pushAd, 1000)
+      return () => clearTimeout(timeout)
     }
-  }, [router.asPath]); // 페이지 이동 시마다 재호출
+  }, [router.asPath])
 
-  const handleSearch = (e) => {
-    if (e.key === 'Enter' && keyword.trim()) {
-      router.push(`/board/searchList?keyword=${encodeURIComponent(keyword)}`)
-      setIsSearchOpen(false)
-      setKeyword('')
-    }
+  const handleSearchSubmit = (e) => {
+    e.preventDefault()
+    const nextKeyword = keyword.trim()
+
+    if (!nextKeyword) return
+
+    router.push(`/board/searchList?keyword=${encodeURIComponent(nextKeyword)}`)
+    setIsSearchOpen(false)
+    setKeyword('')
   }
 
   return (
@@ -47,6 +48,7 @@ export default function Layout({ children }) {
         <button 
           onClick={() => setIsSidebarOpen(true)}
           className="p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+          aria-label="메뉴 열기"
         >
           <FontAwesomeIcon icon={faBars} className="w-5 h-5" />
         </button>
@@ -56,6 +58,7 @@ export default function Layout({ children }) {
         <button 
           onClick={() => setIsSearchOpen(!isSearchOpen)}
           className="p-2 text-gray-500"
+          aria-label="검색 열기"
         >
           <FontAwesomeIcon icon={faSearch} className="w-5 h-5" />
         </button>
@@ -70,21 +73,32 @@ export default function Layout({ children }) {
           <div className="flex flex-col gap-4">
             <div className="flex justify-end items-center gap-4 px-2">
               {/* Desktop Search Bar (Expandable) */}
-              <div className={`hidden lg:flex items-center bg-white dark:bg-gray-900 rounded-full px-3 py-1.5 border border-gray-200 dark:border-gray-800 transition-all duration-300 ${isSearchOpen ? 'w-64 opacity-100' : 'w-10 opacity-0 overflow-hidden border-transparent bg-transparent'}`}>
+              <form
+                onSubmit={handleSearchSubmit}
+                className={`hidden lg:flex items-center bg-white dark:bg-gray-900 rounded-full px-3 py-1.5 border border-gray-200 dark:border-gray-800 transition-all duration-300 ${isSearchOpen ? 'w-72 opacity-100' : 'w-10 opacity-0 overflow-hidden border-transparent bg-transparent'}`}
+              >
                 <FontAwesomeIcon icon={faSearch} className="text-gray-400 w-3.5 h-3.5 mr-2" />
                 <input 
                   type="text" 
-                  placeholder="검색어를 입력하세요..."
+                  placeholder="검색어를 입력하세요"
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
-                  onKeyDown={handleSearch}
                   className="bg-transparent border-none outline-none text-xs w-full dark:text-white"
                 />
-              </div>
+                <button
+                  type="submit"
+                  className="ml-2 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-blue-600 text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  disabled={!keyword.trim()}
+                  aria-label="검색"
+                >
+                  <FontAwesomeIcon icon={faSearch} className="w-3 h-3" />
+                </button>
+              </form>
 
               <button 
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
                 className="hidden lg:flex items-center justify-center text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors border-none outline-none focus:outline-none ring-0 focus:ring-0"
+                aria-label={isSearchOpen ? '검색 닫기' : '검색 열기'}
               >
                 <FontAwesomeIcon icon={isSearchOpen ? faTimes : faSearch} className="w-5 h-5" />
               </button>
@@ -107,18 +121,25 @@ export default function Layout({ children }) {
             {/* Mobile-only Search Bar (Visible when toggled) */}
             {isSearchOpen && (
               <div className="lg:hidden bg-white dark:bg-gray-900 p-4 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm animate-in slide-in-from-top duration-200">
-                <div className="flex items-center bg-gray-50 dark:bg-gray-800 rounded-lg px-3 py-2">
+                <form onSubmit={handleSearchSubmit} className="flex items-center bg-gray-50 dark:bg-gray-800 rounded-lg px-3 py-2">
                   <FontAwesomeIcon icon={faSearch} className="text-gray-400 w-4 h-4 mr-2" />
                   <input 
                     type="text" 
-                    placeholder="검색어 입력..."
+                    placeholder="검색어 입력"
                     value={keyword}
                     onChange={(e) => setKeyword(e.target.value)}
-                    onKeyDown={handleSearch}
                     className="bg-transparent border-none outline-none text-sm w-full dark:text-white"
                     autoFocus
                   />
-                </div>
+                  <button
+                    type="submit"
+                    className="ml-2 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    disabled={!keyword.trim()}
+                    aria-label="검색"
+                  >
+                    <FontAwesomeIcon icon={faSearch} className="w-3.5 h-3.5" />
+                  </button>
+                </form>
               </div>
             )}
           </div>
@@ -140,7 +161,7 @@ export default function Layout({ children }) {
 
           <footer className="py-4 text-center">
             <p className="text-gray-400 text-[10px] font-bold uppercase tracking-widest opacity-60">
-              © 2026 LJC.LOG
+              2026 LJC.LOG
             </p>
           </footer>
         </div>

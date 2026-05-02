@@ -2,6 +2,7 @@ import { useState, useEffect, Fragment, useRef, useMemo } from 'react'
 import Head from 'next/head'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/router'
+import { toast } from 'react-toastify'
 import { 
   save01, Search01, Search02, Search03, 
   update01, save02, ThumbnailUpload 
@@ -86,7 +87,7 @@ function BoardWrite({ initialData, relatedPosts, initialComments, id }) {
           quill.insertEmbed(range.index, 'image', result.file.url)
         }
       } catch (error) {
-        alert('이미지 업로드에 실패했습니다.')
+        toast.error('이미지 업로드에 실패했습니다.')
       }
     }
   }
@@ -133,7 +134,7 @@ function BoardWrite({ initialData, relatedPosts, initialComments, id }) {
           await ThumbnailUpload(formData)
         }
 
-        alert('저장되었습니다.')
+        toast.success('저장되었습니다.')
         if (isNaN(id)) {
           router.push(`/board/BoardList?board_type=${id}`)
         } else {
@@ -141,7 +142,7 @@ function BoardWrite({ initialData, relatedPosts, initialComments, id }) {
         }
         setIsEditing(false)
       } catch (error) {
-        alert('저장 중 오류가 발생했습니다.')
+        toast.error('저장 중 오류가 발생했습니다.')
       }
     } else {
       setIsEditing(true)

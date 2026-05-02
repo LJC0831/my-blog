@@ -5,12 +5,13 @@ import { useEffect } from 'react'
 import Router from 'next/router'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
+import { ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 import { config } from '@fortawesome/fontawesome-svg-core'
 import '@fortawesome/fontawesome-svg-core/styles.css'
 
 config.autoAddCss = false
 
-// NProgress 설정 (스피너 제거, 속도 조절)
 NProgress.configure({ showSpinner: false, speed: 400, minimum: 0.2 })
 
 function MyApp({ Component, pageProps }) {
@@ -38,6 +39,16 @@ function MyApp({ Component, pageProps }) {
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4150138337602380" crossOrigin="anonymous"></script>
       </Head>
       <Component {...pageProps} />
+      <ToastContainer
+        position="top-right"
+        autoClose={2200}
+        hideProgressBar
+        newestOnTop
+        closeOnClick
+        pauseOnFocusLoss={false}
+        pauseOnHover
+        theme="colored"
+      />
     </ThemeProvider>
   )
 }

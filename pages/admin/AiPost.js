@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
+import { toast } from 'react-toastify'
 import Layout from '../../components/Layout'
 import api from '../api/api'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -15,11 +16,12 @@ export default function AiPost() {
   const [topic, setTopic] = useState('')
   const [loading, setLoading] = useState(false)
   const [generatedPost, setGeneratedPost] = useState({ title: '', content: '' })
+  const [showSaveConfirm, setShowSaveConfirm] = useState(false)
 
   useEffect(() => {
     const token = localStorage.getItem('blog_token')
     if (!token) {
-      alert('관리자 권한이 필요합니다.')
+      toast.error('관리자 권한이 필요합니다.')
       router.push('/')
     } else {
       setIsLoggedIn(true)
@@ -27,7 +29,10 @@ export default function AiPost() {
   }, [])
 
   const handleGenerate = async () => {
-    if (!topic.trim()) return alert('주제를 입력해주세요.')
+    if (!topic.trim()) {
+      toast.info('주제를 입력해 주세요.')
+      return
+    }
     
     setLoading(true)
     try {
@@ -45,21 +50,26 @@ export default function AiPost() {
         const data = await res.json()
         setGeneratedPost(data)
       } else {
-        alert('AI 생성 중 오류가 발생했습니다.')
+        toast.error('AI 생성 중 오류가 발생했습니다.')
       }
     } catch (error) {
       console.error(error)
-      alert('서버와 통신 중 오류가 발생했습니다.')
+      toast.error('서버와 통신 중 오류가 발생했습니다.')
     } finally {
       setLoading(false)
     }
   }
 
   const handleSave = async () => {
-    if (!generatedPost.title || !generatedPost.content) return alert('생성된 내용이 없습니다.')
-    
-    if (!confirm('이 내용을 블로그에 게시하시겠습니까?')) return
+    if (!generatedPost.title || !generatedPost.content) {
+      toast.info('생성된 내용이 없습니다.')
+      return
+    }
 
+    setShowSaveConfirm(true)
+  }
+
+  const publishGeneratedPost = async () => {
     try {
       const token = localStorage.getItem('blog_token')
       const res = await fetch(`${api}/api/blog/BoardInsert`, {
@@ -76,13 +86,15 @@ export default function AiPost() {
       })
 
       if (res.ok) {
-        alert('성공적으로 게시되었습니다.')
+        toast.success('성공적으로 게시되었습니다.')
         router.push('/')
       } else {
-        alert('저장 중 오류가 발생했습니다.')
+        toast.error('저장 중 오류가 발생했습니다.')
       }
     } catch (error) {
-      alert('통신 오류 발생')
+      toast.error('통신 오류가 발생했습니다.')
+    } finally {
+      setShowSaveConfirm(false)
     }
   }
 
@@ -158,6 +170,37 @@ export default function AiPost() {
           </div>
         )}
       </div>
+
+      {showSaveConfirm && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl dark:bg-gray-900">
+            <div className="space-y-5">
+              <div>
+                <h2 className="text-lg font-black text-gray-900 dark:text-white">블로그 게시</h2>
+                <p className="mt-2 text-sm leading-6 text-gray-500 dark:text-gray-400">
+                  생성된 내용을 블로그에 게시하시겠습니까?
+                </p>
+              </div>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowSaveConfirm(false)}
+                  className="rounded-xl px-4 py-2 text-sm font-bold text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+                >
+                  취소
+                </button>
+                <button
+                  type="button"
+                  onClick={publishGeneratedPost}
+                  className="rounded-xl bg-green-600 px-4 py-2 text-sm font-bold text-white hover:bg-green-700"
+                >
+                  게시
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </Layout>
   )
 }

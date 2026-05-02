@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import ThemeToggle from './ThemeToggle'
+import { toast } from 'react-toastify'
 import { Search01, login01 } from '../pages/api/Header_api'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faHome, faFolder, faLock, faUnlock, faTimes, faRobot } from '@fortawesome/free-solid-svg-icons'
@@ -8,9 +8,11 @@ import { faHome, faFolder, faLock, faUnlock, faTimes, faRobot } from '@fortaweso
 export default function Sidebar({ isOpen, onClose }) {
   const [categories, setCategories] = useState([])
   const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [authModal, setAuthModal] = useState(null)
+  const [password, setPassword] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
-    // 토큰 존재 여부로 로그인 상태 판단
     const token = localStorage.getItem('blog_token')
     setIsLoggedIn(!!token)
 
@@ -23,28 +25,51 @@ export default function Sidebar({ isOpen, onClose }) {
     }).catch(() => {})
   }, [])
 
-  const handleAdminClick = async () => {
-    if (isLoggedIn) {
-      if (confirm('로그아웃 하시겠습니까?')) {
-        localStorage.removeItem('blog_token') // 토큰 삭제
-        localStorage.removeItem('isLoggedIn') // 기존 플래그도 만약을 위해 삭제
-        setIsLoggedIn(false)
-        window.location.reload()
-      }
-    } else {
-      const pwd = prompt('관리자 비밀번호를 입력하세요.')
-      if (pwd) {
-        const res = await login01(pwd)
-        if (res && res.length > 0 && res[0].success) {
-          localStorage.setItem('blog_token', res[0].token) // 토큰 저장
-          setIsLoggedIn(true)
-          alert('관리자로 로그인되었습니다.')
-          window.location.reload()
-        } else {
-          alert('비밀번호가 일치하지 않습니다.')
-        }
-      }
+  const closeAuthModal = () => {
+    setAuthModal(null)
+    setPassword('')
+    setIsSubmitting(false)
+  }
+
+  const handleAdminClick = () => {
+    setAuthModal(isLoggedIn ? 'logout' : 'login')
+  }
+
+  const handleLogin = async (e) => {
+    e.preventDefault()
+    const nextPassword = password.trim()
+
+    if (!nextPassword) {
+      toast.info('비밀번호를 입력해 주세요.')
+      return
     }
+
+    setIsSubmitting(true)
+    try {
+      const res = await login01(nextPassword)
+      if (res && res.length > 0 && res[0].success) {
+        localStorage.setItem('blog_token', res[0].token)
+        setIsLoggedIn(true)
+        toast.success('관리자로 로그인되었습니다.')
+        closeAuthModal()
+        setTimeout(() => window.location.reload(), 400)
+      } else {
+        toast.error('비밀번호가 일치하지 않습니다.')
+        setIsSubmitting(false)
+      }
+    } catch (error) {
+      toast.error('로그인 중 오류가 발생했습니다.')
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleLogout = () => {
+    localStorage.removeItem('blog_token')
+    localStorage.removeItem('isLoggedIn')
+    setIsLoggedIn(false)
+    toast.success('로그아웃되었습니다.')
+    closeAuthModal()
+    setTimeout(() => window.location.reload(), 400)
   }
 
   return (
@@ -63,7 +88,7 @@ export default function Sidebar({ isOpen, onClose }) {
         lg:translate-x-0 lg:static lg:h-screen lg:w-60 lg:border-r lg:border-gray-100 lg:dark:border-gray-900
       `}>
         {/* Mobile Close Button */}
-        <button onClick={onClose} className="lg:hidden absolute top-6 right-6 text-gray-400">
+        <button onClick={onClose} className="lg:hidden absolute top-6 right-6 text-gray-400" aria-label="메뉴 닫기">
           <FontAwesomeIcon icon={faTimes} className="w-5 h-5" />
         </button>
 
@@ -82,7 +107,7 @@ export default function Sidebar({ isOpen, onClose }) {
               <li>
                 <Link href="/" onClick={onClose} className="group flex items-center px-3 py-2 text-xs font-bold text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-all">
                   <FontAwesomeIcon icon={faHome} className="w-3.5 h-3.5 mr-3 opacity-70 group-hover:opacity-100" />
-                  홈으로
+                  홈
                 </Link>
               </li>
               {isLoggedIn && (
@@ -134,6 +159,51 @@ export default function Sidebar({ isOpen, onClose }) {
           </div>
         </div>
       </aside>
+
+      {authModal && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl dark:bg-gray-900">
+            {authModal === 'login' ? (
+              <form onSubmit={handleLogin} className="space-y-5">
+                <div>
+                  <h2 className="text-lg font-black text-gray-900 dark:text-white">관리자 로그인</h2>
+                  <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">관리자 비밀번호를 입력해 주세요.</p>
+                </div>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-gray-800 dark:bg-gray-950 dark:text-white dark:focus:ring-blue-950"
+                  autoFocus
+                />
+                <div className="flex justify-end gap-2">
+                  <button type="button" onClick={closeAuthModal} className="rounded-xl px-4 py-2 text-sm font-bold text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800">
+                    취소
+                  </button>
+                  <button type="submit" disabled={isSubmitting} className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-50">
+                    {isSubmitting ? '확인 중...' : '로그인'}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="space-y-5">
+                <div>
+                  <h2 className="text-lg font-black text-gray-900 dark:text-white">로그아웃</h2>
+                  <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">관리자 세션을 종료하시겠습니까?</p>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <button type="button" onClick={closeAuthModal} className="rounded-xl px-4 py-2 text-sm font-bold text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800">
+                    취소
+                  </button>
+                  <button type="button" onClick={handleLogout} className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700">
+                    로그아웃
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </>
   )
 }

@@ -78,23 +78,23 @@ function BoardList({ initialPosts, board_type }) {
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
             {[1, 2, 3, 4].map(i => (
-              <div key={i} className="animate-pulse bg-gray-100 dark:bg-gray-800 rounded-[2.5rem] h-96"></div>
+              <div key={i} className="animate-pulse bg-gray-100 dark:bg-gray-800 rounded-2xl h-80"></div>
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-12">
             {currentPosts.length > 0 ? (
               currentPosts.map((post, idx) => (
                 <article key={post.id} className="group cursor-pointer">
                   <Link href={`/posts/${post.id}`}>
-                    <div className="relative aspect-[16/11] mb-8 overflow-hidden rounded-[2.5rem] bg-gray-100 dark:bg-gray-800 shadow-[0_20px_50px_rgba(0,0,0,0.05)] dark:shadow-none ring-1 ring-gray-100 dark:ring-gray-800 border-none">
+                    <div className="relative aspect-[16/11] mb-5 overflow-hidden rounded-2xl bg-gray-100 dark:bg-gray-800 shadow-sm ring-1 ring-gray-100 dark:ring-gray-800 border-none">
                       {post.thumbnail_url ? (
                         <Image 
                           src={post.thumbnail_url} 
                           alt={post.title || 'post thumbnail'} 
                           fill
                           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                          className="object-cover transition-transform duration-1000 group-hover:scale-110"
+                          className="object-cover transition-transform duration-700 group-hover:scale-105"
                           priority={idx < 2}
                         />
                       ) : (
@@ -102,21 +102,21 @@ function BoardList({ initialPosts, board_type }) {
                           No Image
                         </div>
                       )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-8">
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-5">
                         <span className="text-white font-bold text-sm tracking-widest uppercase border-none">Read Article →</span>
                       </div>
                     </div>
                     
-                    <div className="px-2">
-                      <div className="flex items-center gap-3 mb-4">
-                        <span className="text-[10px] font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest py-1 px-2 bg-blue-50 dark:bg-blue-900/30 rounded-lg border-none">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-3">
+                        <span className="text-xs font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest py-1 px-2 bg-blue-50 dark:bg-blue-900/30 rounded-lg border-none">
                           {post.board_nm || 'Insight'}
                         </span>
-                        <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{post.ins_ymdhms}</span>
+                        <span className="text-xs text-gray-400 font-bold uppercase tracking-wider">{post.ins_ymdhms}</span>
                         <span className="w-1 h-1 rounded-full bg-gray-300 dark:bg-gray-700"></span>
-                        <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Views {post.views_count || 0}</span>
+                        <span className="text-xs text-gray-400 font-bold uppercase tracking-wider">Views {post.views_count || 0}</span>
                       </div>
-                      <h3 className="text-2xl font-black text-gray-900 dark:text-white mb-4 leading-[1.2] group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors tracking-tight border-none">
+                      <h3 className="text-xl lg:text-2xl font-black text-gray-900 dark:text-white mb-3 leading-[1.25] group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors tracking-tight border-none">
                         {post.title}
                       </h3>
                       <p className="text-gray-500 dark:text-gray-400 line-clamp-2 leading-relaxed text-sm font-medium border-none">
@@ -135,7 +135,7 @@ function BoardList({ initialPosts, board_type }) {
         )}
 
         {totalPages > 1 && (
-          <nav className="flex justify-center pt-16 gap-3 border-none">
+          <nav className="flex justify-center pt-12 gap-2 border-none">
             {[...Array(totalPages).keys()].map((n) => (
               <button
                 key={n + 1}
@@ -143,7 +143,7 @@ function BoardList({ initialPosts, board_type }) {
                   setCurrentPage(n + 1)
                   window.scrollTo({ top: 0, behavior: 'smooth' })
                 }}
-                className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black transition-all ${
+                className={`w-11 h-11 rounded-xl flex items-center justify-center font-black transition-all ${
                   currentPage === n + 1 
                     ? 'bg-gray-900 dark:bg-blue-600 !text-white shadow-2xl scale-110' 
                     : 'bg-white dark:bg-gray-900 text-gray-400 hover:text-gray-900 dark:hover:text-white border border-gray-100 dark:border-gray-800'

@@ -110,27 +110,27 @@ export default function PostDetail({ initialData, relatedPosts, initialComments,
       </Head>
 
       <article className="py-4">
-        <header className="mb-8 border-b border-gray-100 dark:border-gray-800 pb-6 relative">
+        <header className="mb-8 border-b border-gray-100 dark:border-gray-800 pb-6">
           <div className="flex items-center gap-3 mb-2">
             <span className="text-blue-500 font-bold text-[10px] uppercase tracking-[0.2em]">{date}</span>
             <span className="w-1 h-1 rounded-full bg-gray-300 dark:bg-gray-700"></span>
             <span className="text-gray-400 font-bold text-[10px] uppercase tracking-[0.2em]">Views {initialData.views_count || 0}</span>
           </div>
-          <h1 className="text-3xl lg:text-4xl font-black text-gray-900 dark:text-white mb-4 leading-tight tracking-tight pr-40">
+          <h1 className="text-3xl lg:text-4xl font-black text-gray-900 dark:text-white mb-4 leading-tight tracking-tight">
             {addLineBreaks(title)}
           </h1>
           
           {isLoggedIn && (
-            <div className="absolute top-0 right-0 flex gap-2">
+            <div className="mt-5 flex flex-wrap justify-start sm:justify-end gap-2">
               <button 
                 onClick={handleDelete}
                 disabled={isDeleting}
-                className="px-4 py-2 bg-red-50 dark:bg-red-900/20 hover:bg-red-600 hover:text-white text-red-600 dark:text-red-400 text-[10px] font-black rounded-xl transition-all shadow-sm active:scale-95 disabled:opacity-50"
+                className="min-h-10 px-4 py-2 bg-red-50 dark:bg-red-900/20 hover:bg-red-600 hover:text-white text-red-600 dark:text-red-400 text-xs font-black rounded-xl transition-all shadow-sm active:scale-95 disabled:opacity-50"
               >
                 {isDeleting ? '삭제 중...' : '삭제하기'}
               </button>
               <Link href={`/board/BoardWrite?id=${id}`}>
-                <button className="px-4 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-blue-600 hover:text-white text-gray-600 dark:text-gray-400 text-[10px] font-black rounded-xl transition-all shadow-sm active:scale-95">
+                <button className="min-h-10 px-4 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-blue-600 hover:text-white text-gray-600 dark:text-gray-400 text-xs font-black rounded-xl transition-all shadow-sm active:scale-95">
                   수정하기
                 </button>
               </Link>

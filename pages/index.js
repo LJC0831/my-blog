@@ -32,17 +32,17 @@ const SKILL_GROUPS = [
   {
     title: '웹 프론트엔드',
     icon: faCode,
-    skills: ['Next.js', 'React', 'Vue.js', 'Tailwind CSS', 'SSR / SEO'],
+    skills: ['Next.js', 'React', 'Vue.js', 'SSR / SEO'],
   },
   {
     title: '모바일 앱',
     icon: faMobileAlt,
-    skills: ['Flutter', 'Dart', 'React Native', 'Socket.IO', 'Firebase (FCM)', 'Kakao SDK', 'AdMob'],
+    skills: ['Flutter', 'React Native', 'Socket.IO', 'Firebase (FCM)'],
   },
   {
     title: '배포 · 자동화',
     icon: faRobot,
-    skills: ['Vercel', 'Google Cloud Storage', 'Sharp', 'AI 코딩', 'MCP 자동화'],
+    skills: ['Vercel', 'Google Cloud Storage', 'AI 코딩', 'MCP 자동화'],
   },
 ]
 

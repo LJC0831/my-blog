@@ -350,3 +350,21 @@
   line-height: 1.85 !important;
   letter-spacing: -0.015em !important;
 }
+
+/* 이력서(/resume) A4 PDF 출력 최적화 */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 14mm;
+  }
+
+  html,
+  body,
+  .dark,
+  .dark body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

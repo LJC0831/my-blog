@@ -1,6 +1,7 @@
 import Sidebar from './Sidebar'
 import ThemeToggle from './ThemeToggle'
-import { useEffect, useState } from 'react'
+import AdSenseUnit from './AdSenseUnit'
+import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -12,23 +13,6 @@ export default function Layout({ children }) {
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [keyword, setKeyword] = useState('')
   const router = useRouter()
-  
-  useEffect(() => {
-    const pushAd = () => {
-      try {
-        const adsbygoogle = window.adsbygoogle || []
-        adsbygoogle.push({})
-        adsbygoogle.push({})
-      } catch (e) {}
-    }
-
-    if (window.adsbygoogle) {
-      pushAd()
-    } else {
-      const timeout = setTimeout(pushAd, 1000)
-      return () => clearTimeout(timeout)
-    }
-  }, [router.asPath])
 
   const handleSearchSubmit = (e) => {
     e.preventDefault()
@@ -150,13 +134,14 @@ export default function Layout({ children }) {
           </div>
 
           {/* Bottom Ad */}
-          <div className="bg-white dark:bg-gray-900 rounded-xl p-4 overflow-hidden">
-            <ins className="adsbygoogle"
-                 style={{ display: 'block', textAlign: 'center' }}
-                 data-ad-layout="in-article"
-                 data-ad-format="fluid"
-                 data-ad-client="ca-pub-4150138337602380"
-                 data-ad-slot="content_bottom_ad_slot"></ins>
+          <div className="bg-white dark:bg-gray-900 rounded-xl p-4 overflow-hidden min-h-[100px]">
+            <AdSenseUnit
+              key={router.asPath}
+              adSlot="content_bottom_ad_slot"
+              adLayout="in-article"
+              adFormat="fluid"
+              style={{ display: 'block', textAlign: 'center' }}
+            />
           </div>
 
           <footer className="py-4 text-center">

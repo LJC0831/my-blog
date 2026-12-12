@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
 import { Search01, login01 } from '../pages/api/Header_api'
+import AdSenseUnit from './AdSenseUnit'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faHome, faFolder, faLock, faUnlock, faTimes, faRobot } from '@fortawesome/free-solid-svg-icons'
 
@@ -150,12 +151,11 @@ export default function Sidebar({ isOpen, onClose }) {
           </button>
 
           <div className="min-h-[150px] bg-gray-50 dark:bg-gray-900/50 rounded-xl flex items-center justify-center overflow-hidden">
-            <ins className="adsbygoogle"
-                 style={{ display: 'block' }}
-                 data-ad-client="ca-pub-4150138337602380"
-                 data-ad-slot="sidebar_ad_slot"
-                 data-ad-format="auto"
-                 data-full-width-responsive="true"></ins>
+            <AdSenseUnit
+              adSlot="sidebar_ad_slot"
+              adFormat="auto"
+              fullWidthResponsive
+            />
           </div>
         </div>
       </aside>

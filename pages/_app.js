@@ -1,6 +1,7 @@
 import { ThemeProvider } from 'next-themes'
 import '../styles/globals.css'
 import Head from 'next/head'
+import Script from 'next/script'
 import { useEffect } from 'react'
 import Router from 'next/router'
 import NProgress from 'nprogress'
@@ -36,8 +37,14 @@ function MyApp({ Component, pageProps }) {
         <title>LJC 개발 블로그</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta charSet="utf-8" />
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4150138337602380" crossOrigin="anonymous"></script>
       </Head>
+      <Script
+        id="adsense-script"
+        async
+        strategy="afterInteractive"
+        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4150138337602380"
+        crossOrigin="anonymous"
+      />
       <Component {...pageProps} />
       <ToastContainer
         position="top-right"

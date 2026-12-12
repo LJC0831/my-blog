@@ -134,12 +134,10 @@ export default function PostDetail({ initialData, relatedPosts, initialComments,
           )}
         </header>
 
-        <div className="prose dark:prose-invert min-h-[400px]">
-          <div 
-            className="text-lg leading-relaxed text-gray-800 dark:text-gray-200"
-            dangerouslySetInnerHTML={{ __html: content }} 
-          />
-        </div>
+        <div
+          className="blog-content min-h-[400px]"
+          dangerouslySetInnerHTML={{ __html: content }}
+        />
 
         {relatedPosts.length > 0 && (
           <section className="mt-20 border-t pt-10">

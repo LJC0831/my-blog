@@ -242,7 +242,7 @@ function BoardWrite({ initialData, relatedPosts, initialComments, id }) {
             </div>
           ) : (
             <div 
-              className="prose dark:prose-invert max-w-none text-lg leading-relaxed text-gray-800 dark:text-gray-200"
+              className="blog-content"
               dangerouslySetInnerHTML={{ __html: introText }} 
             />
           )}

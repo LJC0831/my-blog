@@ -74,7 +74,7 @@ export default function Home() {
           </div>
         </header>
 
-        <div className="prose dark:prose-invert">
+        <div className="min-h-[200px]">
           {isEditing ? (
             <div className="mb-4">
               <input 
@@ -93,7 +93,7 @@ export default function Home() {
             </div>
           ) : (
             <div 
-              className="text-lg leading-relaxed text-gray-700 dark:text-gray-300"
+              className="blog-content"
               dangerouslySetInnerHTML={{ __html: introText }} 
             />
           )}

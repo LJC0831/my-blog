@@ -4,22 +4,47 @@
 
 @layer base {
   :root {
+    --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --bg-color: #f1f5f9;
-    --text-color: #334155;
+    --text-color: #1e293b;
+    --heading-color: #0f172a;
+    --muted-color: #475569;
+    --border-color: #e2e8f0;
+    --inline-code-bg: #eef2ff;
+    --inline-code-text: #2563eb;
+    --quote-bg: #f8fafc;
+    --quote-border: #3b82f6;
   }
 
   .dark {
     --bg-color: #020617;
-    --text-color: #cbd5e1;
+    --text-color: #e2e8f0;
+    --heading-color: #f8fafc;
+    --muted-color: #94a3b8;
+    --border-color: #1e293b;
+    --inline-code-bg: #1e293b;
+    --inline-code-text: #60a5fa;
+    --quote-bg: rgba(30, 41, 59, 0.55);
+    --quote-border: #60a5fa;
+  }
+
+  html {
+    font-size: 16px;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   body {
     background-color: var(--bg-color);
     color: var(--text-color);
-    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+    font-family: var(--font-sans);
     font-size: 15px;
-    line-height: 1.6;
-    @apply antialiased;
+    line-height: 1.65;
+    letter-spacing: -0.015em;
+    word-break: keep-all;
   }
 
   ul, ol {
@@ -29,29 +54,299 @@
   }
 }
 
-/* 게시글 본문 가독성 */
+/* =========================================================
+   게시글 본문 통합 타이포그래피 (.blog-content / .prose)
+   - 모든 문단·리스트·강조·인라인 코드의 행간과 자간을 동일하게 고정
+   ========================================================= */
+.blog-content,
 .prose {
-  font-size: 16px !important;
-  line-height: 1.75 !important;
   max-width: none !important;
-  color: inherit !important;
-  letter-spacing: 0;
-}
-
-.prose h1 { font-size: 1.85em !important; margin-top: 1.6em !important; margin-bottom: 0.7em !important; line-height: 1.25 !important; font-weight: 900 !important; }
-.prose h2 { font-size: 1.45em !important; margin-top: 1.8em !important; margin-bottom: 0.65em !important; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3em; line-height: 1.3 !important; font-weight: 800 !important; }
-.prose h3 { font-size: 1.2em !important; margin-top: 1.5em !important; margin-bottom: 0.55em !important; line-height: 1.35 !important; font-weight: 700 !important; }
-.prose p { margin-bottom: 1em !important; }
-.prose li { margin-bottom: 0.45em !important; }
-
-/* 폰트 설정 */
-@font-face {
-  font-family: 'Pretendard';
-  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/noonfonts_2107@1.1/Pretendard-Regular.woff') format('woff');
+  font-family: var(--font-sans) !important;
+  font-size: 16px !important;
   font-weight: 400;
+  line-height: 1.85 !important;
+  letter-spacing: -0.015em !important;
+  color: var(--text-color) !important;
+  text-align: left !important;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
-@font-face {
-  font-family: 'Pretendard';
-  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/noonfonts_2107@1.1/Pretendard-Bold.woff') format('woff');
-  font-weight: 700;
+
+.blog-content > *:first-child,
+.prose > *:first-child {
+  margin-top: 0 !important;
+}
+
+.blog-content > *:last-child,
+.prose > *:last-child {
+  margin-bottom: 0 !important;
+}
+
+/* 제목 계층 */
+.blog-content h1,
+.blog-content h2,
+.blog-content h3,
+.blog-content h4,
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  font-family: var(--font-sans) !important;
+  color: var(--heading-color) !important;
+  text-transform: none !important;
+  letter-spacing: -0.025em !important;
+  word-break: keep-all;
+}
+
+.blog-content h1,
+.prose h1 {
+  font-size: 1.75rem !important;
+  font-weight: 800 !important;
+  line-height: 1.35 !important;
+  margin: 2rem 0 0.9rem 0 !important;
+}
+
+.blog-content h2,
+.prose h2 {
+  font-size: 1.375rem !important;
+  font-weight: 800 !important;
+  line-height: 1.4 !important;
+  margin: 2.25rem 0 0.85rem 0 !important;
+  padding-bottom: 0.45rem !important;
+  border-bottom: 1px solid var(--border-color) !important;
+}
+
+.blog-content h3,
+.prose h3 {
+  font-size: 1.125rem !important;
+  font-weight: 700 !important;
+  line-height: 1.45 !important;
+  margin: 1.75rem 0 0.65rem 0 !important;
+}
+
+.blog-content h4,
+.prose h4 {
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+  margin: 1.4rem 0 0.5rem 0 !important;
+}
+
+/* 문단 및 일반 텍스트: 모든 줄의 행간·자간 완전 통일 */
+.blog-content p,
+.prose p {
+  font-family: var(--font-sans) !important;
+  font-size: 16px !important;
+  line-height: 1.85 !important;
+  letter-spacing: -0.015em !important;
+  margin: 0 0 1.1rem 0 !important;
+  text-align: left !important;
+  color: var(--text-color) !important;
+}
+
+.blog-content span,
+.prose span {
+  font-family: inherit !important;
+  line-height: inherit !important;
+  letter-spacing: inherit !important;
+}
+
+/* 강조 */
+.blog-content strong,
+.blog-content b,
+.prose strong,
+.prose b {
+  font-weight: 700 !important;
+  color: var(--heading-color) !important;
+  line-height: inherit !important;
+  letter-spacing: inherit !important;
+}
+
+/* 링크 */
+.blog-content a,
+.prose a {
+  color: var(--inline-code-text) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px !important;
+  text-decoration-thickness: 1px !important;
+  border-bottom: none !important;
+  font-weight: 500;
+}
+
+.blog-content a:hover,
+.prose a:hover {
+  opacity: 0.82;
+}
+
+/* 리스트: 문단과 동일한 행간·자간 유지 */
+.blog-content ul,
+.prose ul {
+  list-style-type: disc !important;
+  padding-left: 1.45rem !important;
+  margin: 0 0 1.25rem 0 !important;
+}
+
+.blog-content ol,
+.prose ol {
+  list-style-type: decimal !important;
+  padding-left: 1.45rem !important;
+  margin: 0 0 1.25rem 0 !important;
+}
+
+.blog-content li,
+.prose li {
+  font-size: 16px !important;
+  line-height: 1.85 !important;
+  letter-spacing: -0.015em !important;
+  margin: 0 0 0.5rem 0 !important;
+  padding-left: 0.2rem !important;
+  color: var(--text-color) !important;
+}
+
+.blog-content li:last-child,
+.prose li:last-child {
+  margin-bottom: 0 !important;
+}
+
+.blog-content li > p,
+.prose li > p {
+  margin: 0 0 0.35rem 0 !important;
+}
+
+.blog-content li > p:last-child,
+.prose li > p:last-child {
+  margin-bottom: 0 !important;
+}
+
+.blog-content li::marker,
+.prose li::marker {
+  color: var(--quote-border);
+  font-weight: 600;
+}
+
+/* 인라인 코드: 행간을 절대 깨뜨리지 않도록 컴팩트하게 고정 */
+.blog-content :not(pre) > code,
+.prose :not(pre) > code {
+  font-family: var(--font-mono) !important;
+  font-size: 0.85em !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  color: var(--inline-code-text) !important;
+  background-color: var(--inline-code-bg) !important;
+  padding: 0.14em 0.42em !important;
+  margin: 0 0.1em !important;
+  border: none !important;
+  border-radius: 6px !important;
+  vertical-align: 0.02em;
+}
+
+.blog-content code::before,
+.blog-content code::after,
+.prose code::before,
+.prose code::after {
+  content: none !important;
+}
+
+/* 코드 블록 */
+.blog-content pre,
+.blog-content pre.ql-syntax,
+.prose pre,
+.prose pre.ql-syntax {
+  font-family: var(--font-mono) !important;
+  background-color: #0f172a !important;
+  color: #e2e8f0 !important;
+  border: 1px solid #1e293b !important;
+  border-radius: 14px !important;
+  padding: 1.15rem 1.35rem !important;
+  margin: 1.35rem 0 1.5rem 0 !important;
+  overflow-x: auto !important;
+  font-size: 0.875rem !important;
+  line-height: 1.7 !important;
+  letter-spacing: 0 !important;
+  white-space: pre !important;
+}
+
+.dark .blog-content pre,
+.dark .blog-content pre.ql-syntax,
+.dark .prose pre,
+.dark .prose pre.ql-syntax {
+  background-color: #020617 !important;
+  border-color: #1e293b !important;
+}
+
+.blog-content pre code,
+.prose pre code {
+  font-family: var(--font-mono) !important;
+  background: transparent !important;
+  color: inherit !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  letter-spacing: 0 !important;
+}
+
+/* 인용문 */
+.blog-content blockquote,
+.prose blockquote {
+  border-left: 3.5px solid var(--quote-border) !important;
+  background-color: var(--quote-bg) !important;
+  color: var(--muted-color) !important;
+  font-style: normal !important;
+  padding: 0.9rem 1.25rem !important;
+  margin: 1.5rem 0 !important;
+  border-radius: 0 12px 12px 0 !important;
+  line-height: 1.85 !important;
+  letter-spacing: -0.015em !important;
+}
+
+.blog-content blockquote p,
+.prose blockquote p {
+  margin-bottom: 0 !important;
+  color: inherit !important;
+}
+
+.blog-content blockquote p::before,
+.blog-content blockquote p::after,
+.prose blockquote p::before,
+.prose blockquote p::after {
+  content: none !important;
+}
+
+/* 구분선 & 이미지 */
+.blog-content hr,
+.prose hr {
+  border: 0 !important;
+  border-top: 1px solid var(--border-color) !important;
+  margin: 2rem 0 !important;
+}
+
+.blog-content img,
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  margin: 1.5rem auto;
+  display: block;
+}
+
+/* React Quill 정렬 클래스 호환 */
+.blog-content .ql-align-center,
+.prose .ql-align-center {
+  text-align: center !important;
+}
+
+.blog-content .ql-align-right,
+.prose .ql-align-right {
+  text-align: right !important;
+}
+
+/* React Quill 에디터 내부 본문도 동일한 폰트/행간/자간 적용 */
+.ql-editor {
+  font-family: var(--font-sans) !important;
+  font-size: 16px !important;
+  line-height: 1.85 !important;
+  letter-spacing: -0.015em !important;
 }

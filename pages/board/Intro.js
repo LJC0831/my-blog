@@ -67,7 +67,7 @@ export default function Intro() {
           </h1>
         </header>
 
-        <div className="prose dark:prose-invert max-w-none">
+        <div className="min-h-[200px]">
           {isEditing ? (
             <div className="mb-4">
               <input 
@@ -86,7 +86,7 @@ export default function Intro() {
             </div>
           ) : (
             <div 
-              className="text-lg leading-relaxed text-gray-700 dark:text-gray-300"
+              className="blog-content"
               dangerouslySetInnerHTML={{ __html: introText }} 
             />
           )}

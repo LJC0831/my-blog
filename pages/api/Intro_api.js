@@ -1,13 +1,21 @@
 
 import api from '../api/api';
 
+function getAuthHeaders(extra = {}) {
+  const token = typeof window !== 'undefined' ? localStorage.getItem('blog_token') : null;
+  return {
+    ...extra,
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+}
+
 export async function save01(subejct, content) {
     try {
       const response = await fetch(`${api}/api/blog/IntroInsert`, {
         method: 'POST',
-        headers: {
+        headers: getAuthHeaders({
           'Content-Type': 'application/json',
-        },
+        }),
         body: JSON.stringify({subejct, content}),
       });
       if (response.ok) {
@@ -49,9 +57,9 @@ export async function upload01(html, board_type, board_id) {
         const isLastChunk = i === chunks.length - 1;
         const response = await fetch(`${api}/api/blog/board/upload?board_type=${board_type}&board_id=${board_id}`, {
           method: 'POST',
-          headers: {
+          headers: getAuthHeaders({
             'Content-Type': 'text/plain',
-          },
+          }),
           body: isLastChunk ? chunks[i] + 'LASTCHUNK' : chunks[i] 
         });
         if (response.ok) {
@@ -71,9 +79,9 @@ export async function fileStatUpdate() {
   try {
       const response = await fetch(`${api}/api/blog/board/fileStatUpdate`, {
         method: 'POST',
-        headers: {
+        headers: getAuthHeaders({
           'Content-Type': 'application/json',
-        },
+        }),
       });
       if (response.ok) {
       } else {

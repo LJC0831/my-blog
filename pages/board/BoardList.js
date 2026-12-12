@@ -5,40 +5,47 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Search01 } from '../api/BoardList_api'
 import Layout from '../../components/Layout'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faEye, faPen, faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons'
+
+const CATEGORY_LABELS = {
+  frontend: '프론트엔드',
+  backend: '백엔드',
+  error: '에러조치',
+  algorithm: '알고리즘공부',
+  etc: '기타개발',
+  personal: '개인일상',
+  tech: 'AI 개발노트',
+}
 
 function BoardList({ initialPosts, board_type }) {
   const router = useRouter()
-  // 라우팅 변경(board_type 변경)을 감지하여 상태 업데이트
   const [posts, setPosts] = useState(initialPosts || [])
   const [loading, setLoading] = useState(false)
   const [isLoginYn, setIsLogin] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
-  const postsPerPage = 6
+  const postsPerPage = 8
 
-  // 1. 로그인 상태 체크 (토큰 존재 여부로 변경)
   useEffect(() => {
     const token = localStorage.getItem('blog_token')
     setIsLogin(!!token)
   }, [])
 
-  // 2. URL 쿼리 파라미터가 변경될 때마다 데이터 동기화 (가장 중요)
   useEffect(() => {
     const syncData = async () => {
       const currentBoardType = router.query.board_type || ''
-      
-      // 만약 SSR로 받은 board_type과 현재 URL의 board_type이 같다면 API 호출 생략 (속도 유지)
+
       if (currentBoardType === board_type && initialPosts?.length > 0) {
         setPosts(initialPosts)
         setLoading(false)
         return
       }
 
-      // 라우팅 이동으로 board_type이 달라진 경우 클라이언트에서 새로 조회
       setLoading(true)
       try {
         const data = await Search01(currentBoardType)
         setPosts(data || [])
-        setCurrentPage(1) // 페이지 번호 초기화
+        setCurrentPage(1)
       } catch (error) {
       } finally {
         setLoading(false)
@@ -48,110 +55,171 @@ function BoardList({ initialPosts, board_type }) {
     syncData()
   }, [router.query.board_type, board_type, initialPosts])
 
+  const currentType = router.query.board_type || board_type || ''
+  const categoryTitle =
+    posts?.[0]?.board_nm || CATEGORY_LABELS[currentType] || currentType || '전체 글'
+
   const indexOfLastPost = currentPage * postsPerPage
   const currentPosts = posts.slice(indexOfLastPost - postsPerPage, indexOfLastPost)
   const totalPages = Math.ceil(posts.length / postsPerPage)
 
+  const goToPage = (page) => {
+    if (page < 1 || page > totalPages) return
+    setCurrentPage(page)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   return (
     <Layout>
       <Head>
-        <title>{router.query.board_type || 'POSTS'} - LJC Blog</title>
+        <title>{categoryTitle} - LJC.LOG</title>
       </Head>
 
-      <div className="space-y-12">
-        <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-gray-100 dark:border-gray-800 pb-10">
+      <div className="space-y-6">
+        {/* Header */}
+        <header className="flex flex-col gap-4 border-b border-gray-100 pb-7 sm:flex-row sm:items-end sm:justify-between dark:border-gray-800">
           <div>
-            <span className="text-blue-600 dark:text-blue-400 font-bold text-xs uppercase tracking-[0.2em] mb-2 block">Archive</span>
-            <h2 className="text-4xl font-black text-gray-900 dark:text-white tracking-tighter">
-              {router.query.board_type || 'Selected Works'}
-            </h2>
+            <div className="mb-2 flex items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400">
+                Category
+              </span>
+              <span className="h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></span>
+              <span className="text-xs font-semibold text-gray-400 dark:text-gray-500">
+                총 {posts.length}개의 글
+              </span>
+            </div>
+            <h1 className="text-2xl font-black tracking-tight text-gray-900 sm:text-3xl dark:text-white">
+              {categoryTitle}
+            </h1>
           </div>
+
           {isLoginYn && (
-            <Link href={`/board/BoardWrite?id=${router.query.board_type}`}>
-              <button className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-2xl transition-all shadow-lg shadow-blue-200 dark:shadow-none active:scale-95">
-                새 글 작성하기
-              </button>
+            <Link
+              href={`/board/BoardWrite?id=${currentType}`}
+              className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white transition-all hover:bg-blue-700 active:scale-95 sm:self-auto"
+            >
+              <FontAwesomeIcon icon={faPen} className="h-3 w-3" />
+              새 글 작성
             </Link>
           )}
         </header>
 
+        {/* Post List */}
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-            {[1, 2, 3, 4].map(i => (
-              <div key={i} className="animate-pulse bg-gray-100 dark:bg-gray-800 rounded-2xl h-80"></div>
+          <div className="divide-y divide-gray-100 dark:divide-gray-800">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center">
+                <div className="flex-1 space-y-3">
+                  <div className="h-4 w-32 animate-pulse rounded bg-gray-100 dark:bg-gray-800"></div>
+                  <div className="h-6 w-4/5 animate-pulse rounded bg-gray-100 dark:bg-gray-800"></div>
+                  <div className="h-4 w-full animate-pulse rounded bg-gray-100 dark:bg-gray-800"></div>
+                </div>
+                <div className="h-28 w-full flex-shrink-0 animate-pulse rounded-xl bg-gray-100 sm:w-44 dark:bg-gray-800"></div>
+              </div>
+            ))}
+          </div>
+        ) : currentPosts.length > 0 ? (
+          <div className="divide-y divide-gray-100 dark:divide-gray-800/80">
+            {currentPosts.map((post, idx) => (
+              <article key={post.id} className="py-2 first:pt-0">
+                <Link
+                  href={`/posts/${post.id}`}
+                  className="group -mx-3 flex flex-col-reverse gap-5 rounded-2xl px-3 py-5 transition-colors hover:bg-gray-50/80 sm:flex-row sm:items-center sm:gap-7 dark:hover:bg-gray-800/35"
+                >
+                  {/* Text Column */}
+                  <div className="min-w-0 flex-1 space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-gray-400 dark:text-gray-500">
+                      <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
+                        {post.board_nm || categoryTitle}
+                      </span>
+                      <span className="font-medium">{post.ins_ymdhms}</span>
+                      <span className="h-1 w-1 rounded-full bg-gray-300 dark:bg-gray-700"></span>
+                      <span className="inline-flex items-center gap-1 font-medium">
+                        <FontAwesomeIcon icon={faEye} className="h-3 w-3 opacity-70" />
+                        {post.views_count || 0}
+                      </span>
+                    </div>
+
+                    <h2 className="break-keep text-[18px] font-extrabold leading-[1.45] tracking-[-0.02em] text-gray-900 transition-colors group-hover:text-blue-600 sm:text-[19px] dark:text-gray-100 dark:group-hover:text-blue-400">
+                      {post.title}
+                    </h2>
+
+                    {post.privew_content && (
+                      <p className="line-clamp-2 break-keep text-[14.5px] leading-[1.7] tracking-[-0.015em] text-gray-500 dark:text-gray-400">
+                        {post.privew_content}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Thumbnail Column (썸네일이 있는 글에만 표시) */}
+                  {post.thumbnail_url && (
+                    <div className="relative aspect-[16/10] w-full flex-shrink-0 overflow-hidden rounded-xl bg-gray-100 ring-1 ring-gray-200/70 sm:w-44 md:w-48 dark:bg-gray-800 dark:ring-gray-800">
+                      <Image
+                        src={post.thumbnail_url}
+                        alt={post.title || 'post thumbnail'}
+                        fill
+                        sizes="(max-width: 640px) 100vw, 192px"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        priority={idx < 2}
+                      />
+                    </div>
+                  )}
+                </Link>
+              </article>
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-12">
-            {currentPosts.length > 0 ? (
-              currentPosts.map((post, idx) => (
-                <article key={post.id} className="group cursor-pointer">
-                  <Link href={`/posts/${post.id}`}>
-                    <div className="relative aspect-[16/11] mb-5 overflow-hidden rounded-2xl bg-gray-100 dark:bg-gray-800 shadow-sm ring-1 ring-gray-100 dark:ring-gray-800 border-none">
-                      {post.thumbnail_url ? (
-                        <Image 
-                          src={post.thumbnail_url} 
-                          alt={post.title || 'post thumbnail'} 
-                          fill
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                          className="object-cover transition-transform duration-700 group-hover:scale-105"
-                          priority={idx < 2}
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 text-gray-300 dark:text-gray-600 font-black text-2xl uppercase tracking-tighter">
-                          No Image
-                        </div>
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-5">
-                        <span className="text-white font-bold text-sm tracking-widest uppercase border-none">Read Article →</span>
-                      </div>
-                    </div>
-                    
-                    <div>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-3">
-                        <span className="text-xs font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest py-1 px-2 bg-blue-50 dark:bg-blue-900/30 rounded-lg border-none">
-                          {post.board_nm || 'Insight'}
-                        </span>
-                        <span className="text-xs text-gray-400 font-bold uppercase tracking-wider">{post.ins_ymdhms}</span>
-                        <span className="w-1 h-1 rounded-full bg-gray-300 dark:bg-gray-700"></span>
-                        <span className="text-xs text-gray-400 font-bold uppercase tracking-wider">Views {post.views_count || 0}</span>
-                      </div>
-                      <h3 className="text-xl lg:text-2xl font-black text-gray-900 dark:text-white mb-3 leading-[1.25] group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors tracking-tight border-none">
-                        {post.title}
-                      </h3>
-                      <p className="text-gray-500 dark:text-gray-400 line-clamp-2 leading-relaxed text-sm font-medium border-none">
-                        {post.privew_content}
-                      </p>
-                    </div>
-                  </Link>
-                </article>
-              ))
-            ) : (
-              <div className="col-span-full text-center py-32 border-2 border-dashed border-gray-100 dark:border-gray-800 rounded-[3rem]">
-                <p className="text-gray-400 font-bold text-lg border-none">아직 등록된 포스트가 없습니다.</p>
-              </div>
-            )}
+          <div className="rounded-2xl border border-dashed border-gray-200 py-24 text-center dark:border-gray-800">
+            <p className="text-base font-bold text-gray-400 dark:text-gray-500">
+              아직 등록된 글이 없습니다.
+            </p>
           </div>
         )}
 
+        {/* Pagination */}
         {totalPages > 1 && (
-          <nav className="flex justify-center pt-12 gap-2 border-none">
-            {[...Array(totalPages).keys()].map((n) => (
-              <button
-                key={n + 1}
-                onClick={() => {
-                  setCurrentPage(n + 1)
-                  window.scrollTo({ top: 0, behavior: 'smooth' })
-                }}
-                className={`w-11 h-11 rounded-xl flex items-center justify-center font-black transition-all ${
-                  currentPage === n + 1 
-                    ? 'bg-gray-900 dark:bg-blue-600 !text-white shadow-2xl scale-110' 
-                    : 'bg-white dark:bg-gray-900 text-gray-400 hover:text-gray-900 dark:hover:text-white border border-gray-100 dark:border-gray-800'
-                } border-none`}
-              >
-                {n + 1}
-              </button>
-            ))}
+          <nav
+            aria-label="페이지 이동"
+            className="flex items-center justify-center gap-1.5 border-t border-gray-100 pt-8 dark:border-gray-800"
+          >
+            <button
+              type="button"
+              onClick={() => goToPage(currentPage - 1)}
+              disabled={currentPage === 1}
+              aria-label="이전 페이지"
+              className="flex h-9 w-9 items-center justify-center rounded-xl text-gray-500 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30 dark:text-gray-400 dark:hover:bg-gray-800"
+            >
+              <FontAwesomeIcon icon={faChevronLeft} className="h-3.5 w-3.5" />
+            </button>
+
+            {[...Array(totalPages).keys()].map((n) => {
+              const pageNum = n + 1
+              const isActive = currentPage === pageNum
+              return (
+                <button
+                  type="button"
+                  key={pageNum}
+                  onClick={() => goToPage(pageNum)}
+                  className={`flex h-9 min-w-[2.25rem] items-center justify-center rounded-xl px-2 text-xs font-bold transition-colors ${
+                    isActive
+                      ? 'bg-gray-900 text-white dark:bg-blue-600 dark:text-white'
+                      : 'text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white'
+                  }`}
+                >
+                  {pageNum}
+                </button>
+              )
+            })}
+
+            <button
+              type="button"
+              onClick={() => goToPage(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              aria-label="다음 페이지"
+              className="flex h-9 w-9 items-center justify-center rounded-xl text-gray-500 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30 dark:text-gray-400 dark:hover:bg-gray-800"
+            >
+              <FontAwesomeIcon icon={faChevronRight} className="h-3.5 w-3.5" />
+            </button>
           </nav>
         )}
       </div>
@@ -183,15 +251,15 @@ export async function getServerSideProps(context) {
     return {
       props: {
         initialPosts,
-        board_type: board_type || ''
-      }
+        board_type: board_type || '',
+      },
     }
   } catch (error) {
     return {
       props: {
         initialPosts: [],
-        board_type: board_type || ''
-      }
+        board_type: board_type || '',
+      },
     }
   }
 }

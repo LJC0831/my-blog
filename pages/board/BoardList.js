@@ -161,11 +161,28 @@ function BoardList({ initialPosts, board_type }) {
 
 export async function getServerSideProps(context) {
   const { board_type } = context.query
+  context.res.setHeader(
+    'Cache-Control',
+    'public, s-maxage=300, stale-while-revalidate=3600'
+  )
+
   try {
     const data = await Search01(board_type || '')
+    const initialPosts = Array.isArray(data)
+      ? data.map((post) => ({
+          id: post.id ?? null,
+          title: post.title ?? '',
+          board_nm: post.board_nm ?? null,
+          privew_content: post.privew_content ?? '',
+          ins_ymdhms: post.ins_ymdhms ?? '',
+          views_count: post.views_count ?? 0,
+          thumbnail_url: post.thumbnail_url ?? null,
+        }))
+      : []
+
     return {
       props: {
-        initialPosts: data || [],
+        initialPosts,
         board_type: board_type || ''
       }
     }

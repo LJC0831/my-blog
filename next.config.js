@@ -1,6 +1,7 @@
 /** @type {import('next').Config} */
 module.exports = {
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',

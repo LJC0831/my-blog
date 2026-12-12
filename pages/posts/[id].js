@@ -4,7 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/router'
 import { toast } from 'react-toastify'
-import { Search01, Search02, Search03, delete01 } from '../api/BoardWrite_api'
+import { Search01, Search03, delete01 } from '../api/BoardWrite_api'
 import Layout from '../../components/Layout'
 
 function addLineBreaks(text) {
@@ -199,24 +199,50 @@ export default function PostDetail({ initialData, relatedPosts, initialComments,
 
 export async function getServerSideProps(context) {
   const { id } = context.params
+  context.res.setHeader(
+    'Cache-Control',
+    'public, s-maxage=3600, stale-while-revalidate=86400'
+  )
+
   try {
-    const [postRes, relatedRes, commentRes] = await Promise.all([
+    const [postRes, relatedRes] = await Promise.all([
       Search01(id),
-      Search03(id),
-      Search02(id)
+      Search03(id)
     ])
 
-    if (!postRes?.[0]) {
+    const post = postRes?.[0]
+    if (!post) {
       return { notFound: true }
     }
 
-    return { 
-      props: { 
+    const initialData = {
+      id: post.id ?? id,
+      board_type: post.board_type ?? '',
+      title: post.title ?? '',
+      privew_content: post.privew_content ?? '',
+      ins_ymdhms: post.ins_ymdhms ?? '',
+      content: post.content ?? '',
+      thumbnail_url: post.thumbnail_url ?? null,
+      ins_user_nm: post.ins_user_nm ?? null,
+      views_count: post.views_count ?? 0,
+    }
+
+    const relatedPosts = Array.isArray(relatedRes)
+      ? relatedRes.map((item) => ({
+          id: item.id ?? null,
+          title: item.title ?? '',
+          thumbnail_url: item.thumbnail_url ?? null,
+          ins_ymdhms: item.ins_ymdhms ?? '',
+        }))
+      : []
+
+    return {
+      props: {
         id,
-        initialData: postRes[0],
-        relatedPosts: relatedRes || [],
-        initialComments: commentRes || []
-      } 
+        initialData,
+        relatedPosts,
+        initialComments: []
+      }
     }
   } catch (error) {
     return { notFound: true }

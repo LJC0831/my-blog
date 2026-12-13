@@ -32,27 +32,36 @@ function BoardList({ initialPosts, board_type }) {
   }, [])
 
   useEffect(() => {
-    const syncData = async () => {
-      const currentBoardType = router.query.board_type || ''
+    let isActive = true
+    const currentBoardType = router.query.board_type || board_type || ''
 
-      if (currentBoardType === board_type && initialPosts?.length > 0) {
-        setPosts(initialPosts)
-        setLoading(false)
-        return
-      }
-
+    if (currentBoardType === board_type && initialPosts?.length > 0) {
+      setPosts(initialPosts)
+      setLoading(false)
+    } else {
       setLoading(true)
+    }
+    setCurrentPage(1)
+
+    const syncFreshData = async () => {
       try {
         const data = await Search01(currentBoardType)
-        setPosts(data || [])
-        setCurrentPage(1)
+        if (isActive && Array.isArray(data)) {
+          setPosts(data)
+        }
       } catch (error) {
       } finally {
-        setLoading(false)
+        if (isActive) {
+          setLoading(false)
+        }
       }
     }
 
-    syncData()
+    syncFreshData()
+
+    return () => {
+      isActive = false
+    }
   }, [router.query.board_type, board_type, initialPosts])
 
   const currentType = router.query.board_type || board_type || ''
@@ -231,7 +240,7 @@ export async function getServerSideProps(context) {
   const { board_type } = context.query
   context.res.setHeader(
     'Cache-Control',
-    'public, s-maxage=300, stale-while-revalidate=3600'
+    'public, s-maxage=300, stale-while-revalidate=600'
   )
 
   try {

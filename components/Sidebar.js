@@ -129,6 +129,7 @@ export default function Sidebar({ isOpen, onClose }) {
                 <li key={cat.board_type}>
                   <Link 
                     href={`/board/BoardList?board_type=${cat.board_type}`}
+                    prefetch={false}
                     onClick={onClose}
                     className="group flex items-center px-3 py-2 text-xs font-bold text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-all"
                   >

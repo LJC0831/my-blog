@@ -4,7 +4,6 @@ const resumeData = {
     englishName: 'LJC',
     headline: '개발할 준비가 된 개발자',
     role: '웹 · 앱 개발자 (HR 시스템 운영 · 풀스택)',
-    totalExperience: '총 9년 3개월',
     email: 'leejc831@naver.com',
     github: 'https://github.com/LJC0831',
     blog: 'https://www.develop-blog.pe.kr',
@@ -35,7 +34,8 @@ const resumeData = {
     {
       company: '(주)휴먼컨설팅그룹',
       period: '2024.01 ~ 재직 중',
-      duration: '재직 중',
+      periods: [{ start: '2024-01', end: null }],
+      isCurrent: true,
       position: 'CS 과장 · 매니저',
       role: '웹개발자',
       stack: ['Java', 'JSP', 'OracleDB', 'HR 솔루션'],
@@ -49,7 +49,7 @@ const resumeData = {
     {
       company: '(주)제이투이',
       period: '2023.02 ~ 2023.12',
-      duration: '11개월',
+      periods: [{ start: '2023-02', end: '2023-12' }],
       position: '시스템운영 대리',
       role: '시스템운영',
       stack: ['Java', 'JSP', 'OracleDB', 'REST API', 'Batch'],
@@ -62,7 +62,7 @@ const resumeData = {
     {
       company: '주식회사 조인트리',
       period: '2022.03 ~ 2023.01',
-      duration: '11개월',
+      periods: [{ start: '2022-03', end: '2023-01' }],
       position: 'ICT서비스개발 대리',
       role: '웹개발자',
       stack: ['Java', 'JSP', 'OracleDB', '통합이지바로'],
@@ -75,7 +75,7 @@ const resumeData = {
     {
       company: '(주)아이티앤',
       period: '2020.05 ~ 2022.03',
-      duration: '1년 11개월',
+      periods: [{ start: '2020-05', end: '2022-03' }],
       position: '시스템개발부 대리',
       role: '웹개발자',
       stack: ['JSP', 'Java', 'XML', 'OracleDB'],
@@ -86,7 +86,7 @@ const resumeData = {
     {
       company: '주식회사 포네트',
       period: '2020.01 ~ 2020.05',
-      duration: '5개월',
+      periods: [{ start: '2020-01', end: '2020-05' }],
       position: '시스템개발부 대리',
       role: '웹개발자',
       stack: ['JSP', 'Java', 'XML', 'OracleDB'],
@@ -97,7 +97,10 @@ const resumeData = {
     {
       company: '(주)아이티앤',
       period: '2016.11 ~ 2019.10',
-      duration: '2년 7개월',
+      periods: [
+        { start: '2016-11', end: '2018-08' },
+        { start: '2019-06', end: '2019-10' },
+      ],
       position: '시스템개발부 사원 ~ 주임/계장',
       role: '웹개발자',
       stack: ['JSP', 'Java', 'XML', 'OracleDB'],
@@ -191,6 +194,56 @@ const resumeData = {
       ],
     },
   ],
+}
+
+export function getCurrentKstYearMonth(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+  }).formatToParts(now)
+  const year = Number(parts.find((p) => p.type === 'year')?.value)
+  const month = Number(parts.find((p) => p.type === 'month')?.value)
+  return { year, month }
+}
+
+function toMonthIndex(ym, fallback) {
+  if (!ym) return fallback.year * 12 + (fallback.month - 1)
+  const [y, m] = ym.split('-').map(Number)
+  return y * 12 + (m - 1)
+}
+
+export function formatMonths(totalMonths) {
+  const years = Math.floor(totalMonths / 12)
+  const months = totalMonths % 12
+  if (years > 0 && months > 0) return `${years}년 ${months}개월`
+  if (years > 0) return `${years}년`
+  return `${months}개월`
+}
+
+export function calculateUniqueMonths(periods = [], now = new Date()) {
+  const kstNow = getCurrentKstYearMonth(now)
+  const monthSet = new Set()
+  for (const { start, end } of periods) {
+    const s = toMonthIndex(start, kstNow)
+    const e = toMonthIndex(end, kstNow)
+    for (let i = s; i <= e; i += 1) {
+      monthSet.add(i)
+    }
+  }
+  return monthSet.size
+}
+
+export function calculateCareerDuration(career, now = new Date()) {
+  const months = calculateUniqueMonths(career?.periods || [], now)
+  const label = formatMonths(months)
+  return career?.isCurrent ? `재직 중 · ${label}` : label
+}
+
+export function calculateTotalExperience(careers = [], now = new Date()) {
+  const allPeriods = careers.flatMap((career) => career.periods || [])
+  const months = calculateUniqueMonths(allPeriods, now)
+  return `총 ${formatMonths(months)}`
 }
 
 export default resumeData

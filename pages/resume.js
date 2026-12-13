@@ -1,7 +1,10 @@
 import Head from 'next/head'
 import Link from 'next/link'
-import { useState } from 'react'
-import resumeData from '../data/resumeData'
+import { useEffect, useState } from 'react'
+import resumeData, {
+  calculateTotalExperience,
+  calculateCareerDuration,
+} from '../data/resumeData'
 import ThemeToggle from '../components/ThemeToggle'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
@@ -18,6 +21,11 @@ import {
 export default function ResumePage() {
   const [viewMode, setViewMode] = useState('resume') // 'resume' | 'cover' | 'all'
   const [tempPhone, setTempPhone] = useState('')
+  const [now, setNow] = useState(() => new Date('2026-12-01T00:00:00+09:00'))
+
+  useEffect(() => {
+    setNow(new Date())
+  }, [])
 
   const {
     profile,
@@ -29,6 +37,8 @@ export default function ResumePage() {
     activities,
     selfIntroduction,
   } = resumeData
+
+  const totalExperience = calculateTotalExperience(careers, now)
 
   const showResume = viewMode === 'resume' || viewMode === 'all'
   const showCover = viewMode === 'cover' || viewMode === 'all'
@@ -150,7 +160,7 @@ export default function ResumePage() {
               </div>
 
               <div className="inline-flex items-center self-start rounded-xl bg-blue-50 px-3.5 py-1.5 text-xs font-extrabold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 sm:self-auto print:border print:border-blue-200 print:bg-blue-50 print:text-blue-800">
-                경력 {profile.totalExperience}
+                경력 {totalExperience}
               </div>
             </div>
 
@@ -235,7 +245,7 @@ export default function ResumePage() {
                       경력 사항
                     </h2>
                     <span className="text-xs font-bold text-blue-600 dark:text-blue-400 print:text-blue-700">
-                      {profile.totalExperience}
+                      {totalExperience}
                     </span>
                   </div>
 
@@ -250,7 +260,7 @@ export default function ResumePage() {
                             {career.period}
                           </p>
                           <p className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 print:text-blue-700">
-                            {career.duration}
+                            {calculateCareerDuration(career, now)}
                           </p>
                         </div>
 
